@@ -1,3 +1,4 @@
+import { localize } from '../locale';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
 import {
@@ -29,7 +30,7 @@ async function pickPlotFile(editorProvider: PlotEditorProvider): Promise<vscode.
   const open = vscode.workspace.textDocuments.filter((d) => d.fileName.endsWith('.nplot'));
   const candidates = open.length > 0 ? open.map((d) => d.uri) : await vscode.workspace.findFiles('**/*.nplot', '**/node_modules/**', 50);
   if (candidates.length === 0) {
-    void vscode.window.showInformationMessage('プロットファイル (.nplot) が見つかりません。先に作成してください。');
+    void vscode.window.showInformationMessage(localize('No plot files (.nplot) found. Create one first.', 'プロットファイル (.nplot) が見つかりません。先に作成してください。'));
     return undefined;
   }
   if (candidates.length === 1) {
@@ -37,7 +38,7 @@ async function pickPlotFile(editorProvider: PlotEditorProvider): Promise<vscode.
   }
   const picked = await vscode.window.showQuickPick(
     candidates.map((uri) => ({ label: path.basename(uri.fsPath), description: vscode.workspace.asRelativePath(uri), uri })),
-    { placeHolder: 'セリフを書き留めるプロットファイルを選択' }
+    { placeHolder: localize('Select a plot for your dialogue', 'セリフを書き留めるプロットファイルを選択') }
   );
   return picked?.uri;
 }
@@ -46,7 +47,7 @@ function readPlot(textDoc: vscode.TextDocument): PlotDocument | undefined {
   const result = tryParsePlotDocument(textDoc.getText());
   if (!result.ok) {
     void vscode.window.showErrorMessage(
-      `プロットファイルの JSON が壊れているため、セリフを追加できません（${result.error}）。`
+      localize('Cannot add dialogue. Fix the JSON in your plot file first ({0}).', 'プロットファイルの JSON が壊れているため、セリフを追加できません（{0}）。', result.error)
     );
     return undefined;
   }
@@ -91,13 +92,13 @@ export async function captureLinesCommand(editorProvider: PlotEditorProvider): P
       description: c.characterParams?.role ?? '',
       speakerId: c.id,
     })),
-    { label: '話者未定', description: '後で決める', speakerId: UNASSIGNED },
+    { label: localize('Unassigned', '話者未定'), description: localize('Decide later', '後で決める'), speakerId: UNASSIGNED },
   ];
   items.sort((a, b) => Number(b.speakerId === last) - Number(a.speakerId === last));
   const picked = await vscode.window.showQuickPick(items, {
     placeHolder: candidateSceneId
-      ? `話者を選択（シーン「${candidateSceneTitle}」の候補として追加）`
-      : '話者を選択',
+      ? localize('Choose a speaker for a possible line in “{0}”', '話者を選択（シーン「{0}」の候補として追加）', candidateSceneTitle)
+      : localize('Choose a speaker', '話者を選択'),
   });
   if (!picked) {
     return;
@@ -108,9 +109,9 @@ export async function captureLinesCommand(editorProvider: PlotEditorProvider): P
   for (;;) {
     const speaker = characters.find((c) => c.id === speakerId);
     const text = await vscode.window.showInputBox({
-      title: `セリフを書き留める — ${speakerDisplayName(speaker)}${added > 0 ? `（${added} 件追加済み）` : ''}`,
-      prompt: 'Enter で追加して続けて入力／Esc で終了。「@名前 本文」で話者を切り替え、末尾の「// メモ」はメモ欄へ。',
-      placeHolder: `${speakerDisplayName(speaker)}が言いそうなセリフ`,
+      title: localize('Capture dialogue — {0}{1}', 'セリフを書き留める — {0}{1}', speakerDisplayName(speaker), added > 0 ? localize(' ({0} added)', '（{0} 件追加済み）', added) : ''),
+      prompt: localize('Enter to add another line, Esc to finish. Use @Name to switch speakers and // for notes.', 'Enter で追加して続けて入力／Esc で終了。「@名前 本文」で話者を切り替え、末尾の「// メモ」はメモ欄へ。'),
+      placeHolder: localize('What might {0} say?', '{0}が言いそうなセリフ', speakerDisplayName(speaker)),
       ignoreFocusOut: true,
     });
     if (text === undefined || !text.trim()) {
@@ -147,7 +148,7 @@ export async function captureLinesCommand(editorProvider: PlotEditorProvider): P
         minimal.replacement
       );
       if (!(await vscode.workspace.applyEdit(edit))) {
-        void vscode.window.showErrorMessage('セリフをプロットファイルへ追加できませんでした。');
+        void vscode.window.showErrorMessage(localize('Could not add dialogue to the plot file.', 'セリフをプロットファイルへ追加できませんでした。'));
         break;
       }
     }
@@ -167,6 +168,6 @@ export async function captureLinesCommand(editorProvider: PlotEditorProvider): P
     await textDoc.save();
   }
   void vscode.window.showInformationMessage(
-    `${path.basename(uri.fsPath)} のセリフ棚に ${added} 件書き留めました${candidateSceneId ? `（「${candidateSceneTitle}」の候補）` : ''}。`
+    localize('{0} — lines added to the Dialogue Bank: {1}{2}.', '{0} のセリフ棚に {1} 件書き留めました{2}。', path.basename(uri.fsPath), added, candidateSceneId ? localize(' (possible lines for “{0}”)', '（「{0}」の候補）', candidateSceneTitle) : '')
   );
 }

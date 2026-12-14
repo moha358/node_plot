@@ -1,3 +1,4 @@
+import './webviewLocale';
 import { createInitialPlotDocument } from '../core/serializer';
 import { DEFAULT_PLOT_CONFIG } from '../core/theme';
 import {
@@ -113,6 +114,10 @@ function bootstrap(): void {
     }
 
     switch (msg.type) {
+      case 'GENKOU_AVAILABILITY':
+        document.body.dataset.genkou = String(msg.available);
+        controller.renderToolbar();
+        break;
       case 'INIT_DOCUMENT': {
         currentVersion = msg.version;
         const saved = readSavedState();

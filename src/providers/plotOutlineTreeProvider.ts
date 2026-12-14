@@ -1,3 +1,4 @@
+import { localize } from '../locale';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
@@ -30,7 +31,7 @@ export class PlotOutlineTreeProvider implements vscode.TreeDataProvider<OutlineT
       item.iconPath = new vscode.ThemeIcon('type-hierarchy-sub');
       item.command = {
         command: 'vscode.openWith',
-        title: 'プロットを開く',
+        title: localize('Open plot', 'プロットを開く'),
         arguments: [element.fileUri, 'nodePlot.editor'],
       };
       return item;
@@ -55,7 +56,7 @@ export class PlotOutlineTreeProvider implements vscode.TreeDataProvider<OutlineT
     item.iconPath = new vscode.ThemeIcon(element.iconId);
     item.command = {
       command: 'nodePlot.focusNode',
-      title: 'ノードへジャンプ',
+      title: localize('Go to node', 'ノードへジャンプ'),
       arguments: [element.fileUri, element.nodeId],
     };
     return item;
@@ -93,21 +94,21 @@ export class PlotOutlineTreeProvider implements vscode.TreeDataProvider<OutlineT
       return [
         {
           kind: 'group',
-          label: `時系列シーン順 (${element.doc.nodes.filter((n) => n.category === 'scene').length})`,
+          label: localize('Scene order ({0})', '時系列シーン順 ({0})', element.doc.nodes.filter((n) => n.category === 'scene').length),
           groupType: 'scenes',
           fileUri: element.fileUri,
           doc: element.doc,
         },
         {
           kind: 'group',
-          label: `未回収・未提示の伏線 (${unresolved.length})`,
+          label: localize('Missing setups or payoffs ({0})', '未回収・未提示の伏線 ({0})', unresolved.length),
           groupType: 'unresolved',
           fileUri: element.fileUri,
           doc: element.doc,
         },
         {
           kind: 'group',
-          label: `キャラクター (${element.doc.nodes.filter((n) => n.category === 'character').length})`,
+          label: localize('Characters ({0})', 'キャラクター ({0})', element.doc.nodes.filter((n) => n.category === 'character').length),
           groupType: 'characters',
           fileUri: element.fileUri,
           doc: element.doc,

@@ -1,3 +1,4 @@
+import { localize } from '../locale';
 import { computeSceneOrder, isPovOfCharacter } from './plotAnalyzer';
 import { LineStatus, PlotDocument, PlotLine, PlotNode } from './types';
 
@@ -304,6 +305,8 @@ export interface ParsedCaptureLine {
 }
 
 const BRACKET_PAIRS: Array<[string, string]> = [
+  ['"', '"'],
+  ['“', '”'],
   ['「', '」'],
   ['『', '』'],
 ];
@@ -326,7 +329,7 @@ function splitSlashNote(line: string): { body: string; note: string } {
 
 /** 閉じ鉤括弧の後ろの「（メモ）」を切り出す（複数行のセリフにも対応）。 */
 function splitParenNote(text: string): { body: string; note: string } {
-  const m = text.match(/^([\s\S]*[」』])\s*[（(]([^）)]*)[）)]\s*$/);
+  const m = text.match(/^([\s\S]*[」』"”])\s*[（(]([^）)]*)[）)]\s*$/);
   return m ? { body: m[1].trim(), note: m[2].trim() } : { body: text.trim(), note: '' };
 }
 
@@ -341,11 +344,11 @@ function readSpeakerMarker(line: string, characters: readonly PlotNode[]): Speak
   if (at) {
     return { name: at[1], rest: at[2] ?? '' };
   }
-  const bracket = line.match(/^([^「『\s]{1,24})\s*([「『].*)$/);
+  const bracket = line.match(/^([^「『"“:：]{1,80}?)\s*([「『"“].*)$/);
   if (bracket && findCharacterByName(bracket[1], characters)) {
     return { name: bracket[1], rest: bracket[2] };
   }
-  const colon = line.match(/^([^：:「『\s]{1,24})\s*[：:]\s*(.+)$/);
+  const colon = line.match(/^([^：:「『"“]{1,80}?)\s*[：:]\s*(.+)$/);
   if (colon && findCharacterByName(colon[1], characters)) {
     return { name: colon[1], rest: colon[2] };
   }
@@ -391,7 +394,7 @@ export function parseLineCaptureText(
 
     const marker = readSpeakerMarker(line, characters);
     let rest = line;
-    let startsNew = current === null || /^[「『]/.test(line);
+    let startsNew = current === null || /^[「『"“]/.test(line);
     if (marker) {
       const found = findCharacterByName(marker.name, characters);
       speakerId = found?.id ?? '';
@@ -425,7 +428,7 @@ export function parseLineCaptureText(
     if (!finalText) {
       continue;
     }
-    const notes = [...(d.unknown ? [`話者: ${d.unknown}`] : []), ...d.notes, ...(parenNote ? [parenNote] : [])];
+    const notes = [...(d.unknown ? [localize('Speaker: {0}', '話者: {0}', d.unknown)] : []), ...d.notes, ...(parenNote ? [parenNote] : [])];
     const entry: ParsedCaptureLine = { speakerId: d.speakerId, text: finalText, note: notes.join(' / ') };
     if (d.unknown) {
       entry.unknownSpeakerName = d.unknown;
@@ -438,12 +441,12 @@ export function parseLineCaptureText(
 /** 表示用の話者名（肩書き「主人公：」などを除いた短い名前）。 */
 export function speakerDisplayName(speaker: PlotNode | null | undefined): string {
   if (!speaker) {
-    return '話者未定';
+    return localize('Unassigned', '話者未定');
   }
   const t = speaker.title.trim();
   const idx = Math.max(t.lastIndexOf('：'), t.lastIndexOf(':'));
   const short = idx >= 0 ? t.slice(idx + 1).trim() : t;
-  return short || t || '無名';
+  return short || t || localize('Unnamed', '無名');
 }
 
 function normalizeRelPath(p: string): string {

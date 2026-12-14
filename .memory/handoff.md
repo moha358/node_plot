@@ -48,3 +48,8 @@
 ## 多言語化・Genkou 連携の検討（2026-12-03）
 * 調査・考察を `docs/specs/i18n-and-genkou-integration.md` に記録（ADR-009 Proposed）。コード変更はまだ無し。
 * 着手前に決めること: 結合書き出し（提案C）を含めるか、`.genkou.json` での有効化を残すか、セリフ棚の英語記法の範囲。
+
+## 2026-12-14 v0.2.0
+* 日英対応を実装。package.nls と src/locale.ts を使用。ホストと両 Webview はメタデータの読み込み前に表示言語を設定。保存済み文字列は翻訳しない。
+* Genkou Sheet 同期には導入済みの拡張と既存の .genkou.json が必要。既定拡張子の設定と原稿結合は未実装。
+* npm test 49件、npm run test:bundle 2件成功。Chromium で Webview の表示と Genkou ボタンの切り替えを確認。英語版 README と画面3点を追加。VSIX 作成済み、未公開。

@@ -1,3 +1,4 @@
+import { localize } from '../../locale';
 import {
   FRAME_COLORS,
   FRAME_COLOR_LABELS,
@@ -140,7 +141,7 @@ export class InspectorPanel {
     const closeBtn = document.createElement('button');
     closeBtn.className = 'nplot-btn';
     closeBtn.textContent = '×';
-    closeBtn.title = '詳細パネルを折りたたむ（キャンバスを広く使う）';
+    closeBtn.title = localize('Hide inspector', '詳細パネルを折りたたむ（キャンバスを広く使う）');
     closeBtn.addEventListener('click', () => this.callbacks.onCloseInspector());
     actions.appendChild(closeBtn);
 
@@ -167,16 +168,16 @@ export class InspectorPanel {
   // ---------------------------------------------------------------------------
 
   private renderPlotOverviewInspector(doc: PlotDocument): void {
-    this.element.appendChild(this.createPanelTopBar('プロット全体設定'));
+    this.element.appendChild(this.createPanelTopBar(localize('Story settings', 'プロット全体設定')));
 
     this.element.appendChild(
-      this.createTextField('作品タイトル', doc.title, (val) => {
+      this.createTextField(localize('Story title', '作品タイトル'), doc.title, (val) => {
         this.callbacks.onDocumentMutated({ ...doc, title: val });
       })
     );
 
     this.element.appendChild(
-      this.createTextAreaField('ログライン・全体あらすじ', doc.synopsis, (val) => {
+      this.createTextAreaField(localize('Logline and synopsis', 'ログライン・全体あらすじ'), doc.synopsis, (val) => {
         this.callbacks.onDocumentMutated({ ...doc, synopsis: val });
       })
     );
@@ -185,30 +186,30 @@ export class InspectorPanel {
     if (pendingCertainty > 0) {
       const wrap = document.createElement('div');
       wrap.className = 'nplot-field nplot-callout';
-      wrap.appendChild(this.createSectionTitle('確定度の一括設定'));
+      wrap.appendChild(this.createSectionTitle(localize('Set certainty from tags', '確定度の一括設定')));
       wrap.appendChild(
         this.createHelp(
-          `「決定」「案」「未統合」などのタグが付いたノードが ${pendingCertainty} 件あります。タグから確定度（カードの枠線表現・絞り込みに使用）を設定できます。`
+          localize('Nodes tagged Final, Draft, Unsorted or similar: {0}. Use these tags to set card borders and enable filtering by certainty.', '「決定」「案」「未統合」などのタグが付いたノードが {0} 件あります。タグから確定度（カードの枠線表現・絞り込みに使用）を設定できます。', pendingCertainty)
         )
       );
       const row = document.createElement('div');
       row.className = 'nplot-field-row is-wrap';
       const keepBtn = document.createElement('button');
       keepBtn.className = 'nplot-btn';
-      keepBtn.textContent = 'タグから設定';
+      keepBtn.textContent = localize('Apply tags', 'タグから設定');
       keepBtn.addEventListener('click', () => {
         const r = applyCertaintyFromTags(doc, CERTAINTY_TAG_ALIASES, false);
         this.callbacks.onDocumentMutated(r.document);
-        this.callbacks.onNotify(`${r.updatedCount} 件のノードに確定度を設定しました。`);
+        this.callbacks.onNotify(localize('Nodes updated: {0}', '{0} 件のノードに確定度を設定しました。', r.updatedCount));
       });
       const moveBtn = document.createElement('button');
       moveBtn.className = 'nplot-btn';
-      moveBtn.textContent = '設定してタグを外す';
+      moveBtn.textContent = localize('Apply and remove tags', '設定してタグを外す');
       moveBtn.addEventListener('click', () => {
         const r = applyCertaintyFromTags(doc, CERTAINTY_TAG_ALIASES, true);
         this.callbacks.onDocumentMutated(r.document);
         this.callbacks.onNotify(
-          `${r.updatedCount} 件のノードに確定度を設定し、元のタグを外しました。`
+          localize('Updated certainty and removed matching tags on {0} nodes.', '{0} 件のノードに確定度を設定し、元のタグを外しました。', r.updatedCount)
         );
       });
       row.append(keepBtn, moveBtn);
@@ -218,18 +219,18 @@ export class InspectorPanel {
 
     const guide = document.createElement('div');
     guide.className = 'nplot-field';
-    guide.appendChild(this.createSectionTitle('ショートカット・操作'));
+    guide.appendChild(this.createSectionTitle(localize('Controls', 'ショートカット・操作')));
     const tips = [
-      '背景ダブルクリック：新規メモ付箋（枠の中でも可）',
-      '背景ドラッグ／中ボタンドラッグ：パン',
-      'Shift＋背景ドラッグ：範囲選択',
-      'Shift／⌘クリック：複数選択に追加・解除',
-      '右端子(▶●◆■)→左端子またはカードへドロップ：接続',
-      'タイトル・枠見出しのダブルクリック：名前を編集',
-      '枠の辺・角ドラッグ：サイズ変更／カード右端ドラッグ：幅変更',
-      '⌘C / ⌘V：コピー・貼り付け　⌘D：複製　⌘A：全選択',
-      'Delete / Backspace：選択要素を削除　Esc：選択解除',
-      '⌘Z：元に戻す（VS Code 標準の Undo）',
+      localize('Double-click empty space to add a note, even inside a group.', '背景ダブルクリック：新規メモ付箋（枠の中でも可）'),
+      localize('Drag the background or use the middle mouse button to pan.', '背景ドラッグ／中ボタンドラッグ：パン'),
+      localize('Shift-drag to select an area.', 'Shift＋背景ドラッグ：範囲選択'),
+      localize('Shift-click or Ctrl/Cmd-click to toggle selection.', 'Shift／⌘クリック：複数選択に追加・解除'),
+      localize('Drag a right socket (▶●◆■) to a left socket or card to connect.', '右端子(▶●◆■)→左端子またはカードへドロップ：接続'),
+      localize('Double-click a title to rename it.', 'タイトル・枠見出しのダブルクリック：名前を編集'),
+      localize('Drag group edges or corners to resize. Drag a card’s right edge to change its width.', '枠の辺・角ドラッグ：サイズ変更／カード右端ドラッグ：幅変更'),
+      localize('Ctrl/Cmd+C, V, D or A to copy, paste, duplicate or select all.', '⌘C / ⌘V：コピー・貼り付け　⌘D：複製　⌘A：全選択'),
+      localize('Delete or Backspace to delete. Esc to clear selection.', 'Delete / Backspace：選択要素を削除　Esc：選択解除'),
+      localize('Ctrl/Cmd+Z to undo.', '⌘Z：元に戻す（VS Code 標準の Undo）'),
     ];
     for (const tip of tips) {
       const chip = document.createElement('div');
@@ -247,7 +248,7 @@ export class InspectorPanel {
   private renderMultiSelectionInspector(doc: PlotDocument, nodeIds: string[]): void {
     const ids = new Set(nodeIds);
     const nodes = doc.nodes.filter((n) => ids.has(n.id));
-    this.element.appendChild(this.createPanelTopBar(`${nodes.length} 件のノードを選択中`));
+    this.element.appendChild(this.createPanelTopBar(localize('Selected nodes: {0}', '{0} 件のノードを選択中', nodes.length)));
 
     const counts = new Map<NodeCategory, number>();
     for (const n of nodes) {
@@ -265,8 +266,8 @@ export class InspectorPanel {
 
     const wrapBtn = document.createElement('button');
     wrapBtn.className = 'nplot-btn is-primary';
-    wrapBtn.textContent = '▢ 選択を枠で囲む（グループ化）';
-    wrapBtn.title = '選択したノードを囲む新しい枠を作ります。例：キャラクターを組織ごとに束ねる';
+    wrapBtn.textContent = localize('▢ Group selection', '▢ 選択を枠で囲む（グループ化）');
+    wrapBtn.title = localize('Draw a frame around selected nodes to group them together.', '選択したノードを囲む新しい枠を作ります。例：キャラクターを組織ごとに束ねる');
     wrapBtn.addEventListener('click', () => this.callbacks.onWrapSelectionInFrame());
     this.element.appendChild(wrapBtn);
 
@@ -285,11 +286,11 @@ export class InspectorPanel {
     actions.className = 'nplot-field-row';
     const dupBtn = document.createElement('button');
     dupBtn.className = 'nplot-btn';
-    dupBtn.textContent = '複製';
+    dupBtn.textContent = localize('Duplicate', '複製');
     dupBtn.addEventListener('click', () => this.callbacks.onDuplicateSelection());
     const delBtn = document.createElement('button');
     delBtn.className = 'nplot-btn is-danger';
-    delBtn.textContent = '選択したノードを削除';
+    delBtn.textContent = localize('Delete selected nodes', '選択したノードを削除');
     delBtn.addEventListener('click', () => this.callbacks.onDeleteSelection());
     actions.append(dupBtn, delBtn);
     this.element.appendChild(actions);
@@ -313,7 +314,7 @@ export class InspectorPanel {
     const field = document.createElement('div');
     field.className = 'nplot-field';
     const label = document.createElement('label');
-    label.textContent = isBulk ? '確定度を一括設定' : '確定度（決定／案／未整理）';
+    label.textContent = isBulk ? localize('Set certainty for selection', '確定度を一括設定') : localize('Certainty', '確定度（決定／案／未整理）');
     const row = document.createElement('div');
     row.className = 'nplot-segmented';
     const options: { value: NodeCertainty | undefined; label: string; title: string }[] = [
@@ -322,7 +323,7 @@ export class InspectorPanel {
         label: CERTAINTY_META[c].label,
         title: CERTAINTY_META[c].description,
       })),
-      { value: undefined, label: '未設定', title: '確定度を設定しない' },
+      { value: undefined, label: localize('Unset', '未設定'), title: localize('Leave certainty unset', '確定度を設定しない') },
     ];
     for (const opt of options) {
       const btn = document.createElement('button');
@@ -347,18 +348,18 @@ export class InspectorPanel {
   private renderNodeInspector(doc: PlotDocument, node: PlotNode): void {
     const delBtn = document.createElement('button');
     delBtn.className = 'nplot-btn is-danger';
-    delBtn.textContent = '削除';
+    delBtn.textContent = localize('Delete', '削除');
     delBtn.addEventListener('click', () => this.callbacks.onDeleteSelection());
 
     this.element.appendChild(
-      this.createPanelTopBar(`ノード編集 (${NODE_CATEGORY_META[node.category].label})`, delBtn)
+      this.createPanelTopBar(localize('Edit node ({0})', 'ノード編集 ({0})', NODE_CATEGORY_META[node.category].label), delBtn)
     );
 
     // Category promotion select
     const catField = document.createElement('div');
     catField.className = 'nplot-field';
     const catLabel = document.createElement('label');
-    catLabel.textContent = 'ノード種別（昇格・変更）';
+    catLabel.textContent = localize('Node type', 'ノード種別（昇格・変更）');
     const catSelect = document.createElement('select');
     catSelect.className = 'nplot-select';
     const cats: NodeCategory[] = ['note', 'scene', 'character', 'foreshadow', 'world_item'];
@@ -380,14 +381,14 @@ export class InspectorPanel {
     const pathField = document.createElement('div');
     pathField.className = 'nplot-field';
     const pathLabel = document.createElement('label');
-    pathLabel.textContent = '所属する枠';
+    pathLabel.textContent = localize('Group', '所属する枠');
     const pathValue = document.createElement('div');
     pathValue.className = 'nplot-breadcrumb';
     pathValue.textContent =
       framePath.length > 0
         ? framePath.map((f) => f.title).join(' › ')
-        : '（どの枠にも入っていません）';
-    pathValue.title = 'ノードを枠の中へドラッグすると所属します（枠は入れ子にできます）';
+        : localize('(No group)', '（どの枠にも入っていません）');
+    pathValue.title = localize('Drag a node into a frame to join the group. Groups can be nested.', 'ノードを枠の中へドラッグすると所属します（枠は入れ子にできます）');
     pathField.append(pathLabel, pathValue);
     this.element.appendChild(pathField);
 
@@ -399,19 +400,19 @@ export class InspectorPanel {
 
     // Title & Body
     this.element.appendChild(
-      this.createTextField('タイトル', node.title, (val) => {
+      this.createTextField(localize('Title', 'タイトル'), node.title, (val) => {
         this.updateNode(doc, node.id, (n) => ({ ...n, title: val }));
       })
     );
 
     this.element.appendChild(
-      this.createTextAreaField('本文・メモ・内容', node.body, (val) => {
+      this.createTextAreaField(localize('Text and notes', '本文・メモ・内容'), node.body, (val) => {
         this.updateNode(doc, node.id, (n) => ({ ...n, body: val }));
       })
     );
 
     this.element.appendChild(
-      this.createTextField('タグ（読点・カンマ区切り）', node.tags.join('、'), (val) => {
+      this.createTextField(localize('Tags (comma-separated)', 'タグ（読点・カンマ区切り）'), node.tags.join(localize(', ', '、')), (val) => {
         const tags = val
           .split(/[、,，]/)
           .map((t) => t.trim().replace(/^#/, ''))
@@ -423,10 +424,10 @@ export class InspectorPanel {
     if (node.width) {
       const widthRow = document.createElement('div');
       widthRow.className = 'nplot-field-row';
-      widthRow.appendChild(this.createHelp(`カード幅: ${node.width}px`));
+      widthRow.appendChild(this.createHelp(localize('Card width: {0}px', 'カード幅: {0}px', node.width)));
       const resetBtn = document.createElement('button');
       resetBtn.className = 'nplot-btn';
-      resetBtn.textContent = '標準幅に戻す';
+      resetBtn.textContent = localize('Reset width', '標準幅に戻す');
       resetBtn.addEventListener('click', () => {
         this.updateNode(doc, node.id, (n) => {
           const next = { ...n };
@@ -457,7 +458,7 @@ export class InspectorPanel {
 
   private renderSceneParams(doc: PlotDocument, node: PlotNode): void {
     const sp = node.sceneParams ?? {
-      chapter: '第1章',
+      chapter: localize('Chapter 1', '第1章'),
       timepoint: '',
       pov: '',
       tension: 0,
@@ -465,21 +466,21 @@ export class InspectorPanel {
       manuscriptPath: '',
     };
 
-    this.element.appendChild(this.createSectionTitle('シーン専用パラメータ'));
+    this.element.appendChild(this.createSectionTitle(localize('Scene details', 'シーン専用パラメータ')));
 
     this.element.appendChild(
-      this.createTextField('章・幕 (Chapter)', sp.chapter, (val) => {
+      this.createTextField(localize('Chapter / Act', '章・幕 (Chapter)'), sp.chapter, (val) => {
         this.updateNode(doc, node.id, (n) => ({ ...n, sceneParams: { ...sp, chapter: val } }));
       })
     );
 
     this.element.appendChild(
-      this.createTextField('作中時系列 (Timepoint)', sp.timepoint, (val) => {
+      this.createTextField(localize('Story time', '作中時系列 (Timepoint)'), sp.timepoint, (val) => {
         this.updateNode(doc, node.id, (n) => ({ ...n, sceneParams: { ...sp, timepoint: val } }));
       })
     );
 
-    const povField = this.createTextField('視点人物 (POV)', sp.pov, (val) => {
+    const povField = this.createTextField(localize('Point of view (POV)', '視点人物 (POV)'), sp.pov, (val) => {
       this.updateNode(doc, node.id, (n) => ({ ...n, sceneParams: { ...sp, pov: val } }));
     });
     const povInput = povField.querySelector('input');
@@ -488,7 +489,7 @@ export class InspectorPanel {
       .map((n) => n.title.replace(/（[^）]*）|\([^)]*\)/g, '').trim())
       .filter((t) => t.length > 0);
     if (povInput) {
-      povInput.placeholder = 'キャラクター名（複数は「／」区切り）';
+      povInput.placeholder = localize('Character names separated by /', 'キャラクター名（複数は「／」区切り）');
     }
     if (povInput && characterNames.length > 0) {
       const listId = `nplot-pov-list-${node.id}`;
@@ -509,7 +510,7 @@ export class InspectorPanel {
     tensionField.className = 'nplot-field';
     const tensionLabel = document.createElement('label');
     const fmt = (v: number) => (v > 0 ? `+${v}` : `${v}`);
-    tensionLabel.textContent = `感情・テンション値: ${fmt(sp.tension)}`;
+    tensionLabel.textContent = localize('Tension: {0}', '感情・テンション値: {0}', fmt(sp.tension));
     const slider = document.createElement('input');
     slider.type = 'range';
     slider.min = '-5';
@@ -517,7 +518,7 @@ export class InspectorPanel {
     slider.step = '1';
     slider.value = String(sp.tension);
     slider.addEventListener('input', () => {
-      tensionLabel.textContent = `感情・テンション値: ${fmt(Number.parseInt(slider.value, 10))}`;
+      tensionLabel.textContent = localize('Tension: {0}', '感情・テンション値: {0}', fmt(Number.parseInt(slider.value, 10)));
     });
     slider.addEventListener('change', () => {
       const val = Number.parseInt(slider.value, 10);
@@ -530,14 +531,14 @@ export class InspectorPanel {
     const statusField = document.createElement('div');
     statusField.className = 'nplot-field';
     const statusLabel = document.createElement('label');
-    statusLabel.textContent = '執筆ステータス';
+    statusLabel.textContent = localize('Writing status', '執筆ステータス');
     const statusSelect = document.createElement('select');
     statusSelect.className = 'nplot-select';
     const statuses: { value: SceneStatus; label: string }[] = [
-      { value: 'idea', label: '構想中 (Idea)' },
-      { value: 'draft', label: 'プロット作成済 (Draft)' },
-      { value: 'fixed', label: '構成確定 (Fixed)' },
-      { value: 'written', label: '原稿執筆済 (Written)' },
+      { value: 'idea', label: localize('Idea', '構想中 (Idea)') },
+      { value: 'draft', label: localize('Outlined', 'プロット作成済 (Draft)') },
+      { value: 'fixed', label: localize('Final outline', '構成確定 (Fixed)') },
+      { value: 'written', label: localize('Written', '原稿執筆済 (Written)') },
     ];
     for (const st of statuses) {
       const opt = document.createElement('option');
@@ -557,7 +558,7 @@ export class InspectorPanel {
 
     // Genkou Sheet Manuscript Link
     this.element.appendChild(
-      this.createTextField('原稿ファイルパス (Genkou連携)', sp.manuscriptPath, (val) => {
+      this.createTextField(localize('Manuscript path', '原稿ファイルパス'), sp.manuscriptPath, (val) => {
         this.updateNode(doc, node.id, (n) => ({
           ...n,
           sceneParams: { ...sp, manuscriptPath: val },
@@ -567,7 +568,7 @@ export class InspectorPanel {
 
     const openMsBtn = document.createElement('button');
     openMsBtn.className = 'nplot-btn';
-    openMsBtn.textContent = '📄 原稿を Genkou で開く / 作成';
+    openMsBtn.textContent = localize('📄 Open or create manuscript', '📄 原稿を開く / 作成');
     openMsBtn.addEventListener('click', () => this.callbacks.onOpenManuscript(node, true));
     this.element.appendChild(openMsBtn);
   }
@@ -582,7 +583,7 @@ export class InspectorPanel {
     const wrap = document.createElement('div');
     wrap.className = 'nplot-inspector-lines';
     wrap.appendChild(
-      this.createSectionTitle(`セリフ（確定 ${summary.placed.length}・候補 ${summary.candidates.length}）`)
+      this.createSectionTitle(localize('Dialogue ({0} placed, {1} possible)', 'セリフ（確定 {0}・候補 {1}）', summary.placed.length, summary.candidates.length))
     );
 
     const renderItem = (line: PlotLine, placed: boolean) => {
@@ -590,23 +591,23 @@ export class InspectorPanel {
       row.className = `nplot-inspector-line ${placed ? 'is-placed' : 'is-candidate'}`;
       const text = document.createElement('div');
       text.className = 'nplot-inspector-line-text';
-      text.textContent = `${speakerDisplayName(speakers.get(line.speakerId))}「${line.text}」`;
-      text.title = line.note ? `メモ: ${line.note}` : '';
+      text.textContent = `${speakerDisplayName(speakers.get(line.speakerId))}${localize(': “{0}”', '「{0}」', line.text)}`;
+      text.title = line.note ? localize('Note: {0}', 'メモ: {0}', line.note) : '';
       const actions = document.createElement('div');
       actions.className = 'nplot-inspector-line-actions';
       if (placed) {
         actions.appendChild(
-          this.createMiniButton('候補に戻す', () => this.callbacks.onDocumentMutated(unplaceLine(doc, line.id)))
+          this.createMiniButton(localize('Mark as possible', '候補に戻す'), () => this.callbacks.onDocumentMutated(unplaceLine(doc, line.id)))
         );
       } else {
         actions.appendChild(
-          this.createMiniButton('★ 確定', () =>
+          this.createMiniButton(localize('★ Place', '★ 確定'), () =>
             this.callbacks.onDocumentMutated(placeLine(doc, line.id, node.id))
           )
         );
       }
       actions.appendChild(
-        this.createMiniButton('外す', () =>
+        this.createMiniButton(localize('Remove', '外す'), () =>
           this.callbacks.onDocumentMutated(detachLineFromScene(doc, line.id, node.id))
         )
       );
@@ -617,14 +618,14 @@ export class InspectorPanel {
     summary.candidates.forEach((l) => renderItem(l, false));
     if (summary.placed.length + summary.candidates.length === 0) {
       wrap.appendChild(
-        this.createHelp('まだこのシーンに配置されたセリフはありません。セリフ棚からドラッグで候補に追加できます。')
+        this.createHelp(localize('No lines here yet. Drag lines from the Dialogue Bank to try them in this scene.', 'まだこのシーンに配置されたセリフはありません。セリフ棚からドラッグで候補に追加できます。'))
       );
     }
 
     const row = document.createElement('div');
     row.className = 'nplot-field-row';
     row.appendChild(
-      this.createMiniButton('セリフ棚でこのシーンを開く', () =>
+      this.createMiniButton(localize('View scene in Dialogue Bank', 'セリフ棚でこのシーンを開く'), () =>
         this.callbacks.onOpenLineShelf({ sceneId: node.id })
       )
     );
@@ -638,12 +639,12 @@ export class InspectorPanel {
     const placed = lines.filter((l) => l.placedSceneId && sceneIds.has(l.placedSceneId)).length;
     const wrap = document.createElement('div');
     wrap.className = 'nplot-inspector-lines';
-    wrap.appendChild(this.createSectionTitle(`セリフ（${lines.length} 件・うち確定 ${placed}）`));
+    wrap.appendChild(this.createSectionTitle(localize('Dialogue ({0} total, {1} placed)', 'セリフ（{0} 件・うち確定 {1}）', lines.length, placed)));
 
     const input = document.createElement('textarea');
     input.className = 'nplot-input nplot-inspector-line-input';
     input.rows = 2;
-    input.placeholder = `${speakerDisplayName(node)}が言いそうなセリフ（Enter で追加・Shift+Enter で改行）`;
+    input.placeholder = localize('What might {0} say? Enter to add, Shift+Enter for a new line.', '{0}が言いそうなセリフ（Enter で追加・Shift+Enter で改行）', speakerDisplayName(node));
     const submit = () => {
       const text = input.value.trim();
       if (!text) {
@@ -658,7 +659,7 @@ export class InspectorPanel {
       }
       input.value = '';
       this.callbacks.onDocumentMutated(addLines(doc, added));
-      this.callbacks.onNotify(`${speakerDisplayName(node)}のセリフを ${added.length} 件書き留めました`);
+      this.callbacks.onNotify(localize('{0} — lines added: {1}', '{0}のセリフを {1} 件書き留めました', speakerDisplayName(node), added.length));
     };
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
@@ -672,15 +673,15 @@ export class InspectorPanel {
     for (const line of recent) {
       const item = document.createElement('div');
       item.className = 'nplot-inspector-line-text is-recent';
-      item.textContent = `「${line.text}」`;
+      item.textContent = localize('“{0}”', '「{0}」', line.text);
       wrap.appendChild(item);
     }
 
     const row = document.createElement('div');
     row.className = 'nplot-field-row';
-    row.appendChild(this.createMiniButton('追加', submit));
+    row.appendChild(this.createMiniButton(localize('Add', '追加'), submit));
     row.appendChild(
-      this.createMiniButton('セリフ棚で一覧', () => this.callbacks.onOpenLineShelf({ speakerId: node.id }))
+      this.createMiniButton(localize('View in Dialogue Bank', 'セリフ棚で一覧'), () => this.callbacks.onOpenLineShelf({ speakerId: node.id }))
     );
     wrap.appendChild(row);
     this.element.appendChild(wrap);
@@ -697,20 +698,20 @@ export class InspectorPanel {
 
   private renderCharacterParams(doc: PlotDocument, node: PlotNode): void {
     const cp = node.characterParams ?? { role: '', goal: '', flaw: '' };
-    this.element.appendChild(this.createSectionTitle('キャラクター属性'));
+    this.element.appendChild(this.createSectionTitle(localize('Character details', 'キャラクター属性')));
 
     this.element.appendChild(
-      this.createTextField('役割・立ち位置', cp.role, (val) => {
+      this.createTextField(localize('Role', '役割・立ち位置'), cp.role, (val) => {
         this.updateNode(doc, node.id, (n) => ({ ...n, characterParams: { ...cp, role: val } }));
       })
     );
     this.element.appendChild(
-      this.createTextField('目的・動機 (Goal)', cp.goal, (val) => {
+      this.createTextField(localize('Goal and motivation', '目的・動機 (Goal)'), cp.goal, (val) => {
         this.updateNode(doc, node.id, (n) => ({ ...n, characterParams: { ...cp, goal: val } }));
       })
     );
     this.element.appendChild(
-      this.createTextField('秘密・弱点・葛藤 (Flaw)', cp.flaw, (val) => {
+      this.createTextField(localize('Secret, flaw or conflict', '秘密・弱点・葛藤 (Flaw)'), cp.flaw, (val) => {
         this.updateNode(doc, node.id, (n) => ({ ...n, characterParams: { ...cp, flaw: val } }));
       })
     );
@@ -718,10 +719,10 @@ export class InspectorPanel {
 
   private renderForeshadowParams(doc: PlotDocument, node: PlotNode): void {
     const fp = node.foreshadowParams ?? { hintDetail: '', payoffIdea: '' };
-    this.element.appendChild(this.createSectionTitle('伏線・謎の設計'));
+    this.element.appendChild(this.createSectionTitle(localize('Setup and payoff', '伏線・謎の設計')));
 
     this.element.appendChild(
-      this.createTextField('提示方法の具体案', fp.hintDetail, (val) => {
+      this.createTextField(localize('How to plant the clue', '提示方法の具体案'), fp.hintDetail, (val) => {
         this.updateNode(doc, node.id, (n) => ({
           ...n,
           foreshadowParams: { ...fp, hintDetail: val },
@@ -729,7 +730,7 @@ export class InspectorPanel {
       })
     );
     this.element.appendChild(
-      this.createTextField('回収時の真相・カタルシス', fp.payoffIdea, (val) => {
+      this.createTextField(localize('Reveal or payoff', '回収時の真相・カタルシス'), fp.payoffIdea, (val) => {
         this.updateNode(doc, node.id, (n) => ({
           ...n,
           foreshadowParams: { ...fp, payoffIdea: val },
@@ -740,15 +741,15 @@ export class InspectorPanel {
 
   private renderWorldItemParams(doc: PlotDocument, node: PlotNode): void {
     const ip = node.itemParams ?? { itemType: '', ruleOrCondition: '' };
-    this.element.appendChild(this.createSectionTitle('アイテム・世界観ルール'));
+    this.element.appendChild(this.createSectionTitle(localize('Item and world rules', 'アイテム・世界観ルール')));
 
     this.element.appendChild(
-      this.createTextField('種別 (アイテム/設定/条件)', ip.itemType, (val) => {
+      this.createTextField(localize('Type (item, lore, condition)', '種別 (アイテム/設定/条件)'), ip.itemType, (val) => {
         this.updateNode(doc, node.id, (n) => ({ ...n, itemParams: { ...ip, itemType: val } }));
       })
     );
     this.element.appendChild(
-      this.createTextField('発動条件・制約ルール', ip.ruleOrCondition, (val) => {
+      this.createTextField(localize('Rules and constraints', '発動条件・制約ルール'), ip.ruleOrCondition, (val) => {
         this.updateNode(doc, node.id, (n) => ({
           ...n,
           itemParams: { ...ip, ruleOrCondition: val },
@@ -760,7 +761,7 @@ export class InspectorPanel {
   private renderCustomParametersSection(doc: PlotDocument, node: PlotNode): void {
     const wrapper = document.createElement('div');
     wrapper.className = 'nplot-field';
-    wrapper.appendChild(this.createSectionTitle('カスタムパラメータ (Key: Value)'));
+    wrapper.appendChild(this.createSectionTitle(localize('Custom fields', 'カスタムパラメータ (Key: Value)')));
 
     node.customParams.forEach((param, idx) => {
       const row = document.createElement('div');
@@ -769,18 +770,18 @@ export class InspectorPanel {
       const kInput = document.createElement('input');
       kInput.className = 'nplot-input nplot-kv-key';
       kInput.value = param.key;
-      kInput.placeholder = '項目名';
+      kInput.placeholder = localize('Field name', '項目名');
       kInput.dataset.fieldKey = `f${this.fieldCounter++}`;
 
       const vInput = document.createElement('input');
       vInput.className = 'nplot-input nplot-kv-value';
       vInput.value = param.value;
-      vInput.placeholder = '値';
+      vInput.placeholder = localize('Value', '値');
       vInput.dataset.fieldKey = `f${this.fieldCounter++}`;
 
       const commitChange = () => {
         const nextParams = [...node.customParams];
-        nextParams[idx] = { key: kInput.value.trim() || '項目', value: vInput.value };
+        nextParams[idx] = { key: kInput.value.trim() || localize('Field', '項目'), value: vInput.value };
         this.updateNode(doc, node.id, (n) => ({ ...n, customParams: nextParams }));
       };
       kInput.addEventListener('change', commitChange);
@@ -789,7 +790,7 @@ export class InspectorPanel {
       const rmBtn = document.createElement('button');
       rmBtn.className = 'nplot-btn';
       rmBtn.textContent = '×';
-      rmBtn.title = 'このパラメータを削除';
+      rmBtn.title = localize('Delete field', 'このパラメータを削除');
       rmBtn.addEventListener('click', () => {
         const nextParams = node.customParams.filter((_, i) => i !== idx);
         this.updateNode(doc, node.id, (n) => ({ ...n, customParams: nextParams }));
@@ -801,11 +802,11 @@ export class InspectorPanel {
 
     const addBtn = document.createElement('button');
     addBtn.className = 'nplot-btn';
-    addBtn.textContent = '+ パラメータを追加';
+    addBtn.textContent = localize('+ Add field', '+ パラメータを追加');
     addBtn.addEventListener('click', () => {
       this.updateNode(doc, node.id, (n) => ({
         ...n,
-        customParams: [...n.customParams, { key: '属性', value: '' }],
+        customParams: [...n.customParams, { key: localize('Property', '属性'), value: '' }],
       }));
     });
     wrapper.appendChild(addBtn);
@@ -815,7 +816,7 @@ export class InspectorPanel {
   private renderSocketManagerSection(doc: PlotDocument, node: PlotNode): void {
     const wrapper = document.createElement('div');
     wrapper.className = 'nplot-field';
-    wrapper.appendChild(this.createSectionTitle('入出力ソケット端子追加'));
+    wrapper.appendChild(this.createSectionTitle(localize('Add socket', '入出力ソケット端子追加')));
 
     const row = document.createElement('div');
     row.className = 'nplot-field-row';
@@ -823,8 +824,8 @@ export class InspectorPanel {
     const dirSelect = document.createElement('select');
     dirSelect.className = 'nplot-select';
     for (const [value, label] of [
-      ['in', '入力(左)'],
-      ['out', '出力(右)'],
+      ['in', localize('Input (left)', '入力(左)')],
+      ['out', localize('Output (right)', '出力(右)')],
     ] as const) {
       const opt = document.createElement('option');
       opt.value = value;
@@ -849,16 +850,16 @@ export class InspectorPanel {
     labelRow.className = 'nplot-field-row';
     const sockLabelInput = document.createElement('input');
     sockLabelInput.className = 'nplot-input nplot-grow';
-    sockLabelInput.placeholder = '端子名（例: 秘密の鍵）';
+    sockLabelInput.placeholder = localize('Socket name, e.g. Secret key', '端子名（例: 秘密の鍵）');
 
     const addSockBtn = document.createElement('button');
     addSockBtn.className = 'nplot-btn';
-    addSockBtn.textContent = '+ 追加';
+    addSockBtn.textContent = localize('+ Add', '+ 追加');
     addSockBtn.addEventListener('click', () => {
       const next = addCustomSocket(
         doc,
         node.id,
-        sockLabelInput.value || 'カスタム端子',
+        sockLabelInput.value || localize('Custom socket', 'カスタム端子'),
         typeSelect.value as SocketDataType,
         dirSelect.value as SocketDirection
       );
@@ -876,7 +877,7 @@ export class InspectorPanel {
 
   private renderEdgeInspector(doc: PlotDocument, edge: PlotEdge): void {
     this.element.appendChild(
-      this.createPanelTopBar(`ワイヤー編集 (${SOCKET_TYPE_META[edge.dataType].label})`)
+      this.createPanelTopBar(localize('Edit wire ({0})', 'ワイヤー編集 ({0})', SOCKET_TYPE_META[edge.dataType].label))
     );
 
     const from = doc.nodes.find((n) => n.id === edge.fromNodeId);
@@ -887,7 +888,7 @@ export class InspectorPanel {
     this.element.appendChild(route);
 
     this.element.appendChild(
-      this.createTextField('関係ラベル（線上に表示）', edge.label ?? '', (val) => {
+      this.createTextField(localize('Label on wire', '関係ラベル（線上に表示）'), edge.label ?? '', (val) => {
         const nextEdges = doc.edges.map((e) =>
           e.id === edge.id ? { ...e, label: val.trim() || undefined } : e
         );
@@ -898,12 +899,12 @@ export class InspectorPanel {
     const styleField = document.createElement('div');
     styleField.className = 'nplot-field';
     const styleLabel = document.createElement('label');
-    styleLabel.textContent = '線のスタイル';
+    styleLabel.textContent = localize('Line style', '線のスタイル');
     const styleSelect = document.createElement('select');
     styleSelect.className = 'nplot-select';
     for (const [value, label] of [
-      ['solid', '実線（確定ルート・確定関係）'],
-      ['dashed', '破線（IF分岐案・仮接続）'],
+      ['solid', localize('Solid (confirmed)', '実線（確定ルート・確定関係）')],
+      ['dashed', localize('Dashed (alternate or tentative)', '破線（IF分岐案・仮接続）')],
     ] as const) {
       const opt = document.createElement('option');
       opt.value = value;
@@ -922,7 +923,7 @@ export class InspectorPanel {
 
     const delBtn = document.createElement('button');
     delBtn.className = 'nplot-btn is-danger';
-    delBtn.textContent = 'この接続線を切断（削除）';
+    delBtn.textContent = localize('Disconnect', 'この接続線を切断（削除）');
     delBtn.addEventListener('click', () => {
       const next = removeEdge(doc, edge.id);
       this.callbacks.onClearSelection();
@@ -936,7 +937,7 @@ export class InspectorPanel {
   // ---------------------------------------------------------------------------
 
   private renderFrameInspector(doc: PlotDocument, frame: PlotFrame): void {
-    this.element.appendChild(this.createPanelTopBar('枠（グループ）編集'));
+    this.element.appendChild(this.createPanelTopBar(localize('Edit group', '枠（グループ）編集')));
 
     const updateFrame = (patch: Partial<PlotFrame>) => {
       const nextFrames = doc.frames.map((f) => {
@@ -953,14 +954,14 @@ export class InspectorPanel {
     };
 
     this.element.appendChild(
-      this.createTextField('枠の見出し', frame.title, (val) => updateFrame({ title: val }))
+      this.createTextField(localize('Group title', '枠の見出し'), frame.title, (val) => updateFrame({ title: val }))
     );
 
     // Color swatches
     const colorField = document.createElement('div');
     colorField.className = 'nplot-field';
     const colorLabel = document.createElement('label');
-    colorLabel.textContent = '塗り色';
+    colorLabel.textContent = localize('Fill color', '塗り色');
     const swatches = document.createElement('div');
     swatches.className = 'nplot-swatches';
     const current = frame.colorTag ?? 'none';
@@ -992,7 +993,7 @@ export class InspectorPanel {
     const infoField = document.createElement('div');
     infoField.className = 'nplot-field';
     const infoLabel = document.createElement('label');
-    infoLabel.textContent = '入れ子構造（枠の中に枠を置くと入れ子になります）';
+    infoLabel.textContent = localize('Nesting (drag a frame inside another to nest it)', '入れ子構造（枠の中に枠を置くと入れ子になります）');
     const crumb = document.createElement('div');
     crumb.className = 'nplot-breadcrumb';
     crumb.textContent = [...ancestors.map((f) => f.title), frame.title].join(' › ');
@@ -1000,7 +1001,7 @@ export class InspectorPanel {
       infoLabel,
       crumb,
       this.createHelp(
-        `直下のノード ${directNodes.length} 件・子枠 ${directChildren.length} 件（中身の合計：ノード ${contents.nodeIds.size} 件・枠 ${contents.frameIds.size} 件）`
+        localize('Direct: {0} nodes, {1} groups. Total: {2} nodes, {3} groups.', '直下のノード {0} 件・子枠 {1} 件（中身の合計：ノード {2} 件・枠 {3} 件）', directNodes.length, directChildren.length, contents.nodeIds.size, contents.frameIds.size)
       )
     );
     this.element.appendChild(infoField);
@@ -1031,10 +1032,10 @@ export class InspectorPanel {
     // Size
     const sizeRow = document.createElement('div');
     sizeRow.className = 'nplot-field-row';
-    const wField = this.createTextField('幅 (px)', String(frame.width), (val) => {
+    const wField = this.createTextField(localize('Width (px)', '幅 (px)'), String(frame.width), (val) => {
       updateFrame({ width: Math.max(160, Number.parseInt(val, 10) || frame.width) });
     });
-    const hField = this.createTextField('高さ (px)', String(frame.height), (val) => {
+    const hField = this.createTextField(localize('Height (px)', '高さ (px)'), String(frame.height), (val) => {
       updateFrame({ height: Math.max(100, Number.parseInt(val, 10) || frame.height) });
     });
     wField.classList.add('nplot-grow');
@@ -1044,9 +1045,9 @@ export class InspectorPanel {
 
     const fitBtn = document.createElement('button');
     fitBtn.className = 'nplot-btn';
-    fitBtn.textContent = '中身に合わせてサイズ調整';
+    fitBtn.textContent = localize('Fit to contents', '中身に合わせてサイズ調整');
     fitBtn.title =
-      '枠内のノード・子枠がちょうど収まる大きさにします（キャンバス上で辺や角をドラッグしても変更できます）';
+      localize('Fit the frame to its nodes and nested groups. You can also drag the edges or corners.', '枠内のノード・子枠がちょうど収まる大きさにします（キャンバス上で辺や角をドラッグしても変更できます）');
     fitBtn.disabled = contents.nodeIds.size === 0 && contents.frameIds.size === 0;
     fitBtn.addEventListener('click', () => this.callbacks.onFitFrameToContents(frame.id));
     this.element.appendChild(fitBtn);
@@ -1055,22 +1056,20 @@ export class InspectorPanel {
     delRow.className = 'nplot-field-row is-wrap';
     const delBtn = document.createElement('button');
     delBtn.className = 'nplot-btn';
-    delBtn.textContent = '枠だけ削除（中身は残す）';
+    delBtn.textContent = localize('Remove frame only', '枠だけ削除（中身は残す）');
     delBtn.addEventListener('click', () => this.callbacks.onDeleteFrame(frame.id, false));
     delRow.appendChild(delBtn);
 
     if (contents.nodeIds.size > 0 || contents.frameIds.size > 0) {
       const delAllBtn = document.createElement('button');
       delAllBtn.className = 'nplot-btn is-danger';
-      const idleLabel = '中身ごと削除…';
+      const idleLabel = localize('Delete with contents…', '中身ごと削除…');
       delAllBtn.textContent = idleLabel;
       let armed = false;
       delAllBtn.addEventListener('click', () => {
         if (!armed) {
           armed = true;
-          delAllBtn.textContent = `もう一度クリックで ノード${contents.nodeIds.size}件・枠${
-            contents.frameIds.size + 1
-          }件を削除`;
+          delAllBtn.textContent = localize('Click again to delete {0} nodes and {1} groups', 'もう一度クリックで ノード{0}件・枠{1}件を削除', contents.nodeIds.size, contents.frameIds.size + 1);
           window.setTimeout(() => {
             armed = false;
             delAllBtn.textContent = idleLabel;

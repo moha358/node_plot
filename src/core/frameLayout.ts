@@ -1,3 +1,4 @@
+import { localize } from '../locale';
 import { FrameColor, PlotDocument, PlotFrame, PlotNode } from './types';
 
 /**
@@ -32,15 +33,15 @@ export const FRAME_COLORS: readonly FrameColor[] = [
 ];
 
 export const FRAME_COLOR_LABELS: Record<FrameColor, string> = {
-  none: '色なし',
-  gray: 'グレー',
-  blue: '青',
-  teal: '青緑',
-  green: '緑',
-  amber: '黄',
-  orange: '橙',
-  rose: '赤',
-  violet: '紫',
+  none: localize('None', '色なし'),
+  gray: localize('Gray', 'グレー'),
+  blue: localize('Blue', '青'),
+  teal: localize('Teal', '青緑'),
+  green: localize('Green', '緑'),
+  amber: localize('Yellow', '黄'),
+  orange: localize('Orange', '橙'),
+  rose: localize('Red', '赤'),
+  violet: localize('Purple', '紫'),
 };
 
 export interface Rect {

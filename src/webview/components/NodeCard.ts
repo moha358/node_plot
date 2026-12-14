@@ -1,3 +1,4 @@
+import { localize } from '../../locale';
 import { getForeshadowNodeStatus } from '../../core/plotAnalyzer';
 import { CERTAINTY_META, NODE_CATEGORY_META, SOCKET_TYPE_META } from '../../core/theme';
 import {
@@ -32,20 +33,20 @@ function createLineCountChip(
     label = `💬 ★${placed.length} ☆${cand.length}`;
     preview = [...placed, ...cand]
       .slice(0, 8)
-      .map((l) => `${placed.includes(l) ? '★' : '☆'} ${speakerDisplayName(speakers.get(l.speakerId))}「${l.text}」`);
+      .map((l) => `${placed.includes(l) ? '★' : '☆'} ${speakerDisplayName(speakers.get(l.speakerId))}${localize(': “{0}”', '「{0}」', l.text)}`);
   } else {
     const mine = all.filter((l) => l.speakerId === node.id);
     if (mine.length === 0) {
       return null;
     }
     label = `💬 ${mine.length}`;
-    preview = mine.slice(-8).map((l) => `「${l.text}」`);
+    preview = mine.slice(-8).map((l) => localize('“{0}”', '「{0}」', l.text));
   }
   const chip = document.createElement('button');
   chip.type = 'button';
   chip.className = 'nplot-chip nplot-chip-lines';
   chip.textContent = label;
-  chip.title = [...preview, '', 'クリックでセリフ棚を開く'].join('\n');
+  chip.title = [...preview, '', localize('Open Dialogue Bank', 'クリックでセリフ棚を開く')].join('\n');
   chip.addEventListener('pointerdown', (e) => e.stopPropagation());
   chip.addEventListener('click', (e) => {
     e.stopPropagation();
@@ -137,7 +138,7 @@ export function createNodeCardElement(
     // Category switcher (1-click promotion from sticky note to scene/character/foreshadow/item)
     const categorySelect = document.createElement('select');
     categorySelect.className = 'nplot-select';
-    categorySelect.title = 'ノード種別を切り替え（メモ付箋からシーンや伏線へ昇格可能）';
+    categorySelect.title = localize('Change node type, e.g. turn a note into a scene or clue', 'ノード種別を切り替え（メモ付箋からシーンや伏線へ昇格可能）');
     const allCats: NodeCategory[] = ['note', 'scene', 'character', 'foreshadow', 'world_item'];
     for (const c of allCats) {
       const opt = document.createElement('option');
@@ -158,9 +159,9 @@ export function createNodeCardElement(
   // Title & Body
   const titleEl = document.createElement('div');
   titleEl.className = 'nplot-node-title-row';
-  titleEl.textContent = node.title || '（無題）';
+  titleEl.textContent = node.title || localize('(Untitled)', '（無題）');
   if (interactive) {
-    titleEl.title = 'ダブルクリックでタイトルを編集';
+    titleEl.title = localize('Double-click to edit title', 'ダブルクリックでタイトルを編集');
     titleEl.addEventListener('dblclick', (e) => {
       e.stopPropagation();
       startInlineEdit(titleEl, node.title, (next) => callbacks.onRenameNode(node.id, next));
@@ -246,7 +247,7 @@ export function createNodeCardElement(
     if (sp.pov) {
       const chip = document.createElement('span');
       chip.className = 'nplot-chip';
-      chip.textContent = `視点: ${sp.pov}`;
+      chip.textContent = localize('POV: {0}', '視点: {0}', sp.pov);
       paramsFooter.appendChild(chip);
     }
     if (sp.timepoint) {
@@ -258,7 +259,7 @@ export function createNodeCardElement(
     const tensionChip = document.createElement('span');
     tensionChip.className = 'nplot-chip';
     const tSign = sp.tension > 0 ? `+${sp.tension}` : `${sp.tension}`;
-    tensionChip.textContent = `感情:${tSign}`;
+    tensionChip.textContent = localize('Tension: {0}', '感情:{0}', tSign);
     paramsFooter.appendChild(tensionChip);
 
     const linesChip = createLineCountChip(doc, node, callbacks);
@@ -270,7 +271,7 @@ export function createNodeCardElement(
       const msBtn = document.createElement('button');
       msBtn.className = 'nplot-btn';
       msBtn.textContent = `📄 ${sp.manuscriptPath}`;
-      msBtn.title = 'クリックして Genkou Sheet（またはエディタ）で原稿を開く';
+      msBtn.title = localize('Open manuscript', 'クリックして原稿を開く');
       msBtn.addEventListener('pointerdown', (e) => e.stopPropagation());
       msBtn.addEventListener('click', (e) => {
         e.stopPropagation();
@@ -294,13 +295,13 @@ export function createNodeCardElement(
     const chip = document.createElement('span');
     if (status === 'resolved') {
       chip.className = 'nplot-chip is-ok';
-      chip.textContent = '✓ 回収済';
+      chip.textContent = localize('✓ Resolved', '✓ 回収済');
     } else if (status === 'unresolved') {
       chip.className = 'nplot-chip is-alert';
-      chip.textContent = '⚠ 未回収の伏線';
+      chip.textContent = localize('⚠ Missing payoff', '⚠ 未回収の伏線');
     } else {
       chip.className = 'nplot-chip is-alert';
-      chip.textContent = '⚠ 未提示';
+      chip.textContent = localize('⚠ Missing setup', '⚠ 未提示');
     }
     paramsFooter.appendChild(chip);
   }
@@ -326,7 +327,7 @@ export function createNodeCardElement(
   if (interactive) {
     const resizeHandle = document.createElement('div');
     resizeHandle.className = 'nplot-node-resize';
-    resizeHandle.title = 'ドラッグで幅を変更（ダブルクリックで標準幅に戻す）';
+    resizeHandle.title = localize('Drag to resize. Double-click to reset width.', 'ドラッグで幅を変更（ダブルクリックで標準幅に戻す）');
     resizeHandle.addEventListener('pointerdown', (e) => {
       if (e.button !== 0) {
         return;

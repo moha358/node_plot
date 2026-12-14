@@ -177,6 +177,7 @@ export interface PlotSummaryStats {
 }
 
 export type HostToWebviewMessage =
+  | { type: 'GENKOU_AVAILABILITY'; available: boolean }
   | {
       type: 'INIT_DOCUMENT';
       document: PlotDocument;

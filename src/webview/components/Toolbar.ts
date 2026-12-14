@@ -1,3 +1,4 @@
+import { localize } from '../../locale';
 import { summarizePlotStats } from '../../core/plotAnalyzer';
 import { CERTAINTY_META, CERTAINTY_ORDER, NODE_CATEGORY_META } from '../../core/theme';
 import {
@@ -36,26 +37,26 @@ export interface ToolbarState {
 }
 
 const COMPACT_NODE_LABELS: Record<NodeCategory, string> = {
-  note: 'メモ',
-  scene: 'シーン',
-  character: '人物',
-  foreshadow: '伏線',
-  world_item: '設定',
+  note: localize('Note', 'メモ'),
+  scene: localize('Scene', 'シーン'),
+  character: localize('Cast', '人物'),
+  foreshadow: localize('Clue', '伏線'),
+  world_item: localize('Item', '設定'),
 };
 
 const VIEW_MODES: { mode: EditorViewMode; label: string; title: string }[] = [
-  { mode: 'node', label: 'ノード', title: 'ノードキャンバス表示' },
+  { mode: 'node', label: localize('Canvas', 'ノード'), title: localize('Show node canvas', 'ノードキャンバス表示') },
   {
     mode: 'matrix',
-    label: '登場表',
-    title: 'キャラクター × シーンの登場表（視点人物・不在区間の確認、クリックで登場を付け外し）',
+    label: localize('Matrix', '登場表'),
+    title: localize('Track appearances, POV and absences. Click a cell to toggle an appearance.', 'キャラクター × シーンの登場表（視点人物・不在区間の確認、クリックで登場を付け外し）'),
   },
   {
     mode: 'lines',
-    label: 'セリフ棚',
-    title: 'キャラクターごとに書き溜めたセリフを一覧し、シーンへ配置（候補・確定）する',
+    label: localize('Dialogue', 'セリフ棚'),
+    title: localize('Capture lines by speaker and try or place them in scenes', 'キャラクターごとに書き溜めたセリフを一覧し、シーンへ配置（候補・確定）する'),
   },
-  { mode: 'json', label: '{ } JSON', title: 'JSONソース表示・編集' },
+  { mode: 'json', label: '{ } JSON', title: localize('View and edit JSON', 'JSONソース表示・編集') },
 ];
 
 export class Toolbar {
@@ -101,7 +102,7 @@ export class Toolbar {
       const meta = NODE_CATEGORY_META[cat];
       const btn = document.createElement('button');
       btn.className = 'nplot-btn';
-      btn.title = `${meta.label}ノードを画面中央に追加`;
+      btn.title = localize('Add a node at the center: {0}', '{0}ノードを画面中央に追加', meta.label);
       const dot = document.createElement('span');
       dot.textContent = '●';
       dot.style.color = meta.cssColorVar;
@@ -112,10 +113,10 @@ export class Toolbar {
 
     const frameBtn = document.createElement('button');
     frameBtn.className = 'nplot-btn';
-    frameBtn.textContent = state.hasSelection ? '▢ 選択を枠で囲む' : '+枠';
+    frameBtn.textContent = state.hasSelection ? localize('▢ Group', '▢ 選択を枠で囲む') : localize('+Frame', '+枠');
     frameBtn.title = state.hasSelection
-      ? '選択中のノードを囲む枠を作成（例：キャラクターを組織で束ねる）'
-      : '章・グループ枠を追加（枠の中に枠を置くと入れ子になります）';
+      ? localize('Group selected nodes in a frame', '選択中のノードを囲む枠を作成（例：キャラクターを組織で束ねる）')
+      : localize('Add a chapter or group frame. Drag frames inside other frames to nest them.', '章・グループ枠を追加（枠の中に枠を置くと入れ子になります）');
     frameBtn.addEventListener('click', () => this.callbacks.onAddFrame());
     leftGroup.appendChild(frameBtn);
 
@@ -126,8 +127,8 @@ export class Toolbar {
     const searchInput = document.createElement('input');
     searchInput.type = 'search';
     searchInput.className = 'nplot-input nplot-search';
-    searchInput.placeholder = '検索（Enterで次へ）';
-    searchInput.title = '題名・本文・タグ・章・視点・パラメータを検索。一致しないノードは薄く表示されます';
+    searchInput.placeholder = localize('Find (Enter for next)', '検索（Enterで次へ）');
+    searchInput.title = localize('Search titles, text, tags, chapters, POV and fields. Other nodes dim.', '題名・本文・タグ・章・視点・パラメータを検索。一致しないノードは薄く表示されます');
     searchInput.value = state.filterQuery;
     searchInput.addEventListener('input', () => this.callbacks.onFilterChange(searchInput.value));
     searchInput.addEventListener('keydown', (e) => {
@@ -144,11 +145,11 @@ export class Toolbar {
 
     const certaintySelect = document.createElement('select');
     certaintySelect.className = 'nplot-select';
-    certaintySelect.title = '確定度で絞り込み（一致しないノードは薄く表示）';
+    certaintySelect.title = localize('Filter by certainty. Other nodes dim.', '確定度で絞り込み（一致しないノードは薄く表示）');
     const certaintyOptions: { value: CertaintyFilter; label: string }[] = [
-      { value: 'all', label: '確定度: すべて' },
+      { value: 'all', label: localize('All certainty levels', '確定度: すべて') },
       ...CERTAINTY_ORDER.map((c) => ({ value: c as CertaintyFilter, label: CERTAINTY_META[c].label })),
-      { value: 'none', label: '未設定のみ' },
+      { value: 'none', label: localize('Unset only', '未設定のみ') },
     ];
     for (const o of certaintyOptions) {
       const opt = document.createElement('option');
@@ -166,8 +167,8 @@ export class Toolbar {
     const traceBtn = document.createElement('button');
     traceBtn.className = 'nplot-btn';
     traceBtn.classList.toggle('is-active', state.traceModeEnabled);
-    traceBtn.textContent = '関連強調';
-    traceBtn.title = '選択ノードに繋がる人物・伏線・前後シーンのみを強調表示';
+    traceBtn.textContent = localize('Trace', '関連強調');
+    traceBtn.title = localize('Highlight related characters, clues and adjacent scenes', '選択ノードに繋がる人物・伏線・前後シーンのみを強調表示');
     traceBtn.addEventListener('click', () => this.callbacks.onToggleTraceMode());
     centerGroup.appendChild(traceBtn);
 
@@ -176,16 +177,16 @@ export class Toolbar {
     outlineBtn.classList.toggle('is-active', state.showOutlineDrawer);
     const alertBadge =
       stats.unresolvedForeshadowCount > 0 ? ` ⚠${stats.unresolvedForeshadowCount}` : '';
-    outlineBtn.textContent = `時系列・曲線${alertBadge}`;
-    outlineBtn.title = '下部の時系列アウトライン・テンション曲線・未回収伏線パネルを開閉';
+    outlineBtn.textContent = localize('Timeline{0}', '時系列・曲線{0}', alertBadge);
+    outlineBtn.title = localize('Toggle scene order, tension curve and missing setups or payoffs', '下部の時系列アウトライン・テンション曲線・未回収伏線パネルを開閉');
     outlineBtn.addEventListener('click', () => this.callbacks.onToggleOutlineDrawer());
     centerGroup.appendChild(outlineBtn);
 
     const inspectorBtn = document.createElement('button');
     inspectorBtn.className = 'nplot-btn';
     inspectorBtn.classList.toggle('is-active', state.showInspector);
-    inspectorBtn.textContent = '詳細パネル';
-    inspectorBtn.title = '右側のパラメータ編集インスペクタを開閉';
+    inspectorBtn.textContent = localize('Inspector', '詳細パネル');
+    inspectorBtn.title = localize('Toggle the inspector on the right', '右側のパラメータ編集インスペクタを開閉');
     inspectorBtn.addEventListener('click', () => this.callbacks.onToggleInspector());
     centerGroup.appendChild(inspectorBtn);
 
@@ -195,7 +196,7 @@ export class Toolbar {
 
     const themeSelect = document.createElement('select');
     themeSelect.className = 'nplot-select';
-    themeSelect.title = 'キャンバステーマ切替';
+    themeSelect.title = localize('Change canvas theme', 'キャンバステーマ切替');
     const themes: { value: PlotThemeMode; label: string }[] = [
       { value: 'dark', label: 'Dark' },
       { value: 'light', label: 'Light' },
@@ -215,22 +216,22 @@ export class Toolbar {
 
     const syncBtn = document.createElement('button');
     syncBtn.className = 'nplot-btn';
-    syncBtn.textContent = 'Genkou同期';
-    syncBtn.title = '時系列シーン順を .genkou.json の原稿順序へ反映';
+    syncBtn.textContent = localize('Sync order', 'Genkou同期');
+    syncBtn.title = localize('Sync scene order to Genkou Sheet (.genkou.json)', '時系列シーン順を .genkou.json の原稿順序へ反映');
     syncBtn.addEventListener('click', () => this.callbacks.onSyncGenkou());
-    rightGroup.appendChild(syncBtn);
+    if (document.body.dataset.genkou === 'true') rightGroup.appendChild(syncBtn);
 
     const exportBtn = document.createElement('button');
     exportBtn.className = 'nplot-btn';
-    exportBtn.textContent = 'MD出力';
-    exportBtn.title = '時系列順の構成案を Markdown (.md) として出力';
+    exportBtn.textContent = localize('Export MD', 'MD出力');
+    exportBtn.title = localize('Export a Markdown outline in story order', '時系列順の構成案を Markdown (.md) として出力');
     exportBtn.addEventListener('click', () => this.callbacks.onExportMarkdown());
     rightGroup.appendChild(exportBtn);
 
     const backupBtn = document.createElement('button');
     backupBtn.className = 'nplot-btn';
-    backupBtn.textContent = '復元';
-    backupBtn.title = '自動バックアップ世代から比較・復元';
+    backupBtn.textContent = localize('Restore', '復元');
+    backupBtn.title = localize('Compare or restore automatic backups', '自動バックアップ世代から比較・復元');
     backupBtn.addEventListener('click', () => this.callbacks.onRestoreBackup());
     rightGroup.appendChild(backupBtn);
 

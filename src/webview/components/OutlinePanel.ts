@@ -1,3 +1,4 @@
+import { localize } from '../../locale';
 import {
   computeTensionCurve,
   detectUnresolvedForeshadows,
@@ -27,13 +28,13 @@ export class OutlinePanel {
     colScenes.className = 'nplot-outline-col';
     const titleScenes = document.createElement('div');
     titleScenes.className = 'nplot-section-title';
-    titleScenes.textContent = '時系列シーン構成（Flow順）';
+    titleScenes.textContent = localize('Scene order', '時系列シーン構成（Flow順）');
     colScenes.appendChild(titleScenes);
 
     const curve = computeTensionCurve(doc);
     if (curve.length === 0) {
       const empty = document.createElement('div');
-      empty.textContent = 'シーンノードがありません。';
+      empty.textContent = localize('No scenes yet.', 'シーンノードがありません。');
       colScenes.appendChild(empty);
     } else {
       for (const pt of curve) {
@@ -48,7 +49,7 @@ export class OutlinePanel {
         const rightSpan = document.createElement('span');
         rightSpan.className = 'nplot-chip';
         const sign = pt.tension > 0 ? `+${pt.tension}` : `${pt.tension}`;
-        rightSpan.textContent = `感情:${sign}${charNames ? ` | 👤${connected.characters.length}` : ''}`;
+        rightSpan.textContent = localize('Tension: {0}{1}', '感情:{0}{1}', sign, charNames ? ` | 👤${connected.characters.length}` : '');
 
         item.appendChild(leftSpan);
         item.appendChild(rightSpan);
@@ -62,7 +63,7 @@ export class OutlinePanel {
     colCurve.className = 'nplot-outline-col';
     const titleCurve = document.createElement('div');
     titleCurve.className = 'nplot-section-title';
-    titleCurve.textContent = '感情・テンション推移曲線 (-5 〜 +5)';
+    titleCurve.textContent = localize('Tension curve (−5 to +5)', '感情・テンション推移曲線 (-5 〜 +5)');
     colCurve.appendChild(titleCurve);
     colCurve.appendChild(this.renderTensionSvg(curve));
 
@@ -72,13 +73,13 @@ export class OutlinePanel {
     const unresolved = detectUnresolvedForeshadows(doc);
     const titleHint = document.createElement('div');
     titleHint.className = 'nplot-section-title';
-    titleHint.textContent = `未回収・未提示の伏線チェック (${unresolved.length}件)`;
+    titleHint.textContent = localize('Missing setups or payoffs ({0})', '未回収・未提示の伏線チェック ({0}件)', unresolved.length);
     colForeshadow.appendChild(titleHint);
 
     if (unresolved.length === 0) {
       const okItem = document.createElement('div');
       okItem.className = 'nplot-outline-item';
-      okItem.textContent = '✓ すべての伏線が回収シーンに接続されています';
+      okItem.textContent = localize('✓ All clues have setup and payoff scenes', '✓ すべての伏線が回収シーンに接続されています');
       colForeshadow.appendChild(okItem);
     } else {
       for (const u of unresolved) {
@@ -160,7 +161,7 @@ export class OutlinePanel {
       circle.style.fill = 'var(--nplot-socket-flow)';
       circle.style.cursor = 'pointer';
       const title = document.createElementNS(SVG_NS, 'title');
-      title.textContent = `${c.pt.orderIndex}. ${c.pt.title} (感情: ${c.pt.tension})`;
+      title.textContent = localize('{0}. {1} (tension: {2})', '{0}. {1} (感情: {2})', c.pt.orderIndex, c.pt.title, c.pt.tension);
       circle.appendChild(title);
       circle.addEventListener('click', () => this.onFocusNode(c.pt.nodeId));
       svg.appendChild(circle);

@@ -144,3 +144,6 @@
 * 並び順：`doc.lines` の配列順がそのまま列内の順・会話順。カードを別のカードの上半分／下半分へドロップでその前／後ろへ移す（`moveLine`）。話者列の別キャラのカードへ落とすと話者も変わる。シーンで絞り込むと話者混在の 1 列（会話順）で表示し、同じ操作で会話の順番を入れ替える。
 * キャンバス：シーン／キャラクターカードに `💬` 件数チップ。インスペクタでシーンのセリフの確定・解除、キャラクターのセリフの追加。
 * ホストコマンド `nodePlot.captureLine`：話者 QuickPick → InputBox の連続入力。直近に開いていたプロットが対象（無ければ開いている／ワークスペースの `.nplot` から選択）。アクティブエディタの原稿が `manuscriptPath` に一致するシーン（`findSceneByManuscriptFile`）があれば候補として付ける。どのエディタにも表示されていないプロットは追加後に保存する。
+
+### English support
+New plots and new nodes use the display language (Japanese or English). Existing strings remain author data. Both languages accept English and Japanese dialogue, POV names and certainty tags. GENKOU_AVAILABILITY carries an available boolean and does not change the plot.

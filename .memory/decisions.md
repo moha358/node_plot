@@ -77,8 +77,8 @@
 * **影響:** `lines` は省略可能（未使用ファイルの差分を出さない）。ビュー種別に `lines` を追加。
 
 ## ADR-009: 英語版対応と Genkou Sheet 連携のオプショナル化（2026-12-03）
-* **Status:** Proposed（検討中。未決事項あり）
+* **Status:** Accepted (2026-12-14)
 * **状況:** node_plot は言語非依存の構想ツールとして英語版の需要がある一方、genkou_sheet は日本語原稿専用。ADR-004 の連携をどう扱うかが論点。
-* **提案:** 多言語化は node_plot のみ（VS Code の表示言語に追従）。Genkou 連携は UI 言語ではなく Genkou Sheet の導入有無で出し分ける。原稿ファイル紐付けは Genkou 非依存の汎用機能として正式化し、`.genkou.json` が無いフォルダーでは同期時に新規作成しない。
+* **決定:** 多言語化は node_plot のみ（VS Code の表示言語に追従）。Genkou 連携は UI 言語ではなく Genkou Sheet の導入有無で出し分ける。原稿ファイル紐付けは Genkou 非依存の汎用機能として正式化し、`.genkou.json` が無いフォルダーでは同期時に新規作成しない。
 * **詳細:** [docs/specs/i18n-and-genkou-integration.md](../docs/specs/i18n-and-genkou-integration.md)
-* **影響:** 承認されれば ADR-004 の「`.genkou.json` への同期」は Genkou 導入時限定に修正される。
+* **影響:** ADR-004 の「`.genkou.json` への同期」は Genkou 導入時限定に修正される。

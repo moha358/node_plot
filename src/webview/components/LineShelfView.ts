@@ -1,3 +1,4 @@
+import { localize } from '../../locale';
 import {
   addLineCandidate,
   addLines,
@@ -31,16 +32,16 @@ const LINE_DRAG_MIME = 'application/x-nplot-line';
 const UNASSIGNED_SPEAKER = '';
 
 const STATUS_LABELS: Record<LineStatus, string> = {
-  unplaced: '未配置',
-  candidate: '候補あり',
-  placed: '確定',
+  unplaced: localize('Unplaced', '未配置'),
+  candidate: localize('Possible', '候補あり'),
+  placed: localize('Placed', '確定'),
 };
 
 const FILTERS: { value: LineStatusFilter; label: string }[] = [
-  { value: 'all', label: 'すべて' },
-  { value: 'unplaced', label: '未配置' },
-  { value: 'candidate', label: '候補あり' },
-  { value: 'placed', label: '確定' },
+  { value: 'all', label: localize('All', 'すべて') },
+  { value: 'unplaced', label: localize('Unplaced', '未配置') },
+  { value: 'candidate', label: localize('Possible', '候補あり') },
+  { value: 'placed', label: localize('Placed', '確定') },
 ];
 
 /**
@@ -80,7 +81,7 @@ export class LineShelfView {
 
     this.speakerSelect = document.createElement('select');
     this.speakerSelect.className = 'nplot-select nplot-lines-speaker';
-    this.speakerSelect.title = '話者（本文で @名前 を指定した場合はそちらが優先）';
+    this.speakerSelect.title = localize('Speaker (use @Name in the text to override)', '話者（本文で @名前 を指定した場合はそちらが優先）');
     this.speakerSelect.addEventListener('change', () => {
       this.selectedSpeakerId = this.speakerSelect.value;
     });
@@ -89,7 +90,7 @@ export class LineShelfView {
     this.captureInput.className = 'nplot-input nplot-lines-capture-input';
     this.captureInput.rows = 1;
     this.captureInput.placeholder =
-      'セリフを書き留める…（Enter で追加・Shift+Enter でセリフ内の改行／空行や「@名前」「名前「」「「」で始まる行は別のセリフとして取り込み）';
+      localize('Write dialogue… Enter to add, Shift+Enter for a new line. Separate lines with a blank line, @Name, Name: or quotation marks.', 'セリフを書き留める…（Enter で追加・Shift+Enter でセリフ内の改行／空行や「@名前」「名前「」「「」で始まる行は別のセリフとして取り込み）');
     this.captureInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
@@ -101,7 +102,7 @@ export class LineShelfView {
     const addBtn = document.createElement('button');
     addBtn.type = 'button';
     addBtn.className = 'nplot-btn is-primary';
-    addBtn.textContent = '＋ 書き留める';
+    addBtn.textContent = localize('+ Capture', '＋ 書き留める');
     addBtn.addEventListener('click', () => this.submitCapture());
 
     capture.append(this.speakerSelect, this.captureInput, addBtn);
@@ -168,7 +169,7 @@ export class LineShelfView {
     this.speakerSelect.replaceChildren();
     const none = document.createElement('option');
     none.value = UNASSIGNED_SPEAKER;
-    none.textContent = '話者未定';
+    none.textContent = localize('Unassigned', '話者未定');
     this.speakerSelect.appendChild(none);
     for (const c of characters) {
       const opt = document.createElement('option');
@@ -214,11 +215,11 @@ export class LineShelfView {
     const unknown = [...new Set(parsed.map((p) => p.unknownSpeakerName).filter(Boolean))];
     if (unknown.length > 0) {
       this.callbacks.onNotify(
-        `未登録の話者（${unknown.join('、')}）のセリフは「話者未定」に入れました。キャラクターノードを追加すると割り当てられます。`,
+        localize('Unrecognized speakers ({0}) moved to Unassigned. Add character nodes to assign them.', '未登録の話者（{0}）のセリフは「話者未定」に入れました。キャラクターノードを追加すると割り当てられます。', unknown.join(localize(', ', '、'))),
         'warning'
       );
     } else if (lines.length > 1) {
-      this.callbacks.onNotify(`${lines.length} 件のセリフを書き留めました`);
+      this.callbacks.onNotify(localize('Lines added: {0}', '{0} 件のセリフを書き留めました', lines.length));
     }
     this.captureInput.focus();
   }
@@ -256,12 +257,12 @@ export class LineShelfView {
       const scene = doc.nodes.find((n) => n.id === this.focusSceneId);
       const chip = document.createElement('span');
       chip.className = 'nplot-lines-focus-chip';
-      chip.textContent = `シーン「${scene?.title ?? ''}」のセリフのみ表示中`;
+      chip.textContent = localize('Showing dialogue for “{0}”', 'シーン「{0}」のセリフのみ表示中', scene?.title ?? '');
       const clear = document.createElement('button');
       clear.type = 'button';
       clear.className = 'nplot-lines-icon-btn';
       clear.textContent = '×';
-      clear.title = '絞り込みを解除';
+      clear.title = localize('Clear filter', '絞り込みを解除');
       clear.addEventListener('click', () => {
         this.focusSceneId = null;
         this.render(doc);
@@ -272,7 +273,7 @@ export class LineShelfView {
 
     const help = document.createElement('span');
     help.className = 'nplot-lines-help';
-    help.textContent = 'カードを別のカードの上下へドラッグで並べ替え・右のシーンへドラッグで候補に（Shift+ドロップで確定）・別の列へドラッグで話者変更・シーンをクリックで会話順表示・本文ダブルクリックで編集';
+    help.textContent = localize('Drag to reorder, change speakers or try a line in a scene. Shift-drop to place it. Click a scene for conversation order. Double-click to edit.', 'カードを別のカードの上下へドラッグで並べ替え・右のシーンへドラッグで候補に（Shift+ドロップで確定）・別の列へドラッグで話者変更・シーンをクリックで会話順表示・本文ダブルクリックで編集');
     this.filterBar.appendChild(help);
   }
 
@@ -304,7 +305,7 @@ export class LineShelfView {
       const empty = document.createElement('div');
       empty.className = 'nplot-matrix-empty';
       empty.textContent =
-        'まだセリフがありません。上の入力欄に、キャラクターが言いそうなセリフを思いつくまま書き留めてください。どこにハマるかは後で決められます。';
+        localize('Write down a line above. You can decide which scene it belongs in later.', 'まだセリフがありません。上の入力欄に、キャラクターが言いそうなセリフを思いつくまま書き留めてください。どこにハマるかは後で決められます。');
       this.board.appendChild(empty);
     }
 
@@ -342,14 +343,14 @@ export class LineShelfView {
       name.textContent = speakerDisplayName(column.speaker);
       if (column.speaker) {
         const speaker = column.speaker;
-        name.title = `${speaker.title}\nクリックで入力欄の話者に設定`;
+        name.title = localize('{0}\nClick to select this speaker', '{0}\nクリックで入力欄の話者に設定', speaker.title);
         name.addEventListener('click', () => {
           this.selectedSpeakerId = speaker.id;
           this.speakerSelect.value = speaker.id;
           this.captureInput.focus();
         });
       } else {
-        name.title = '話者の決まっていないセリフ';
+        name.title = localize('Lines without a speaker', '話者の決まっていないセリフ');
         name.disabled = true;
       }
       const count = document.createElement('span');
@@ -409,7 +410,7 @@ export class LineShelfView {
     head.className = 'nplot-lines-column-head';
     const name = document.createElement('span');
     name.className = 'nplot-lines-column-name';
-    name.textContent = `会話順：${scene?.title ?? ''}`;
+    name.textContent = localize('Conversation: {0}', '会話順：{0}', scene?.title ?? '');
     const count = document.createElement('span');
     count.className = 'nplot-lines-column-count';
     count.textContent = visible.length === all.length ? String(all.length) : `${visible.length} / ${all.length}`;
@@ -421,7 +422,7 @@ export class LineShelfView {
       const empty = document.createElement('div');
       empty.className = 'nplot-help';
       empty.textContent =
-        'このシーンのセリフはまだありません。上の入力欄で書き留めるとこのシーンの候補になります。絞り込みを解除すると、話者ごとの列からドラッグで追加できます。';
+        localize('Write a line above to try it in this scene, or clear the filter to drag lines from speaker columns.', 'このシーンのセリフはまだありません。上の入力欄で書き留めるとこのシーンの候補になります。絞り込みを解除すると、話者ごとの列からドラッグで追加できます。');
       list.appendChild(empty);
     }
     for (const line of visible) {
@@ -478,8 +479,8 @@ export class LineShelfView {
 
     const text = document.createElement('div');
     text.className = 'nplot-line-text';
-    text.textContent = `「${line.text}」`;
-    text.title = 'ダブルクリックで編集';
+    text.textContent = localize('“{0}”', '「{0}」', line.text);
+    text.title = localize('Double-click to edit', 'ダブルクリックで編集');
     text.addEventListener('dblclick', () => {
       this.startEdit(text, line.text, true, (val) => {
         const trimmed = val.trim();
@@ -492,9 +493,9 @@ export class LineShelfView {
 
     const note = document.createElement('div');
     note.className = 'nplot-line-note';
-    note.textContent = line.note || '＋ メモ（言い方・状況）';
+    note.textContent = line.note || localize('+ Note (delivery or context)', '＋ メモ（言い方・状況）');
     note.classList.toggle('is-empty', !line.note);
-    note.title = 'ダブルクリックでメモを編集';
+    note.title = localize('Double-click to edit note', 'ダブルクリックでメモを編集');
     note.addEventListener('dblclick', () => {
       this.startEdit(note, line.note, false, (val) => {
         if (val.trim() !== line.note) {
@@ -512,9 +513,9 @@ export class LineShelfView {
       chips.appendChild(
         this.createSceneChip(sceneTitles.get(sceneId) ?? '', true, {
           onMain: () => this.callbacks.onFocusNode(sceneId),
-          mainTitle: 'クリックでキャンバスのシーンへ移動',
+          mainTitle: localize('Go to scene on canvas', 'クリックでキャンバスのシーンへ移動'),
           onRemove: () => this.callbacks.onDocumentMutated(unplaceLine(doc, line.id)),
-          removeTitle: '確定を取り消して候補に戻す',
+          removeTitle: localize('Move back to possible lines', '確定を取り消して候補に戻す'),
         })
       );
     }
@@ -525,9 +526,9 @@ export class LineShelfView {
       chips.appendChild(
         this.createSceneChip(sceneTitles.get(sceneId) ?? '', false, {
           onMain: () => this.callbacks.onDocumentMutated(placeLine(doc, line.id, sceneId)),
-          mainTitle: 'クリックでこのシーンに確定',
+          mainTitle: localize('Place in this scene', 'クリックでこのシーンに確定'),
           onRemove: () => this.callbacks.onDocumentMutated(detachLineFromScene(doc, line.id, sceneId)),
-          removeTitle: '候補から外す',
+          removeTitle: localize('Remove from possible scenes', '候補から外す'),
         })
       );
     }
@@ -547,10 +548,10 @@ export class LineShelfView {
     if (scenes.length > 0) {
       const addSel = document.createElement('select');
       addSel.className = 'nplot-select nplot-line-add-scene';
-      addSel.title = 'はまりそうなシーンを候補に追加（ドラッグでも可）';
+      addSel.title = localize('Add a possible scene or drag the line to a scene', 'はまりそうなシーンを候補に追加（ドラッグでも可）');
       const ph = document.createElement('option');
       ph.value = '';
-      ph.textContent = '＋候補シーン';
+      ph.textContent = localize('+ Possible scene', '＋候補シーン');
       addSel.appendChild(ph);
       for (const s of scenes) {
         const opt = document.createElement('option');
@@ -570,10 +571,10 @@ export class LineShelfView {
     del.type = 'button';
     del.className = 'nplot-lines-icon-btn nplot-line-delete';
     del.textContent = '🗑';
-    del.title = 'このセリフを削除（⌘Z / Ctrl+Z で元に戻せます）';
+    del.title = localize('Delete line (Ctrl/Cmd+Z to undo)', 'このセリフを削除（⌘Z / Ctrl+Z で元に戻せます）');
     del.addEventListener('click', () => {
       this.callbacks.onDocumentMutated(removeLine(doc, line.id));
-      this.callbacks.onNotify('セリフを削除しました（⌘Z / Ctrl+Z で元に戻せます）');
+      this.callbacks.onNotify(localize('Line deleted. Ctrl/Cmd+Z to undo.', 'セリフを削除しました（⌘Z / Ctrl+Z で元に戻せます）'));
     });
     foot.appendChild(del);
     card.appendChild(foot);
@@ -653,14 +654,14 @@ export class LineShelfView {
 
     const title = document.createElement('div');
     title.className = 'nplot-section-title';
-    title.textContent = 'シーン（時系列順）';
+    title.textContent = localize('Scenes in story order', 'シーン（時系列順）');
     this.sceneLane.appendChild(title);
 
     const scenes = getOrderedScenes(doc);
     if (scenes.length === 0) {
       const empty = document.createElement('div');
       empty.className = 'nplot-help';
-      empty.textContent = 'シーンノードがまだありません。セリフは先に書き溜めておき、シーンができたら配置できます。';
+      empty.textContent = localize('No scenes yet. Capture lines now and place them when you add scenes.', 'シーンノードがまだありません。セリフは先に書き溜めておき、シーンができたら配置できます。');
       this.sceneLane.appendChild(empty);
       return;
     }
@@ -687,10 +688,10 @@ export class LineShelfView {
       item.classList.toggle('is-empty', placed === 0);
       item.title = [
         `${idx + 1}. ${scene.title}`,
-        scene.sceneParams?.pov ? `視点: ${scene.sceneParams.pov}` : '',
-        `確定 ${placed} / 候補 ${cand}`,
-        'クリックでこのシーンのセリフに絞り込み（もう一度で解除）',
-        'セリフをドロップで候補に追加、Shift+ドロップで確定',
+        scene.sceneParams?.pov ? localize('POV: {0}', '視点: {0}', scene.sceneParams.pov) : '',
+        localize('Placed: {0} / Possible: {1}', '確定 {0} / 候補 {1}', placed, cand),
+        localize('Click to show only this scene’s dialogue. Click again to clear.', 'クリックでこのシーンのセリフに絞り込み（もう一度で解除）'),
+        localize('Drop to try a line here. Shift-drop to place it.', 'セリフをドロップで候補に追加、Shift+ドロップで確定'),
       ]
         .filter(Boolean)
         .join('\n');
@@ -717,7 +718,7 @@ export class LineShelfView {
         if (next !== doc) {
           this.callbacks.onDocumentMutated(next);
           if (e.shiftKey) {
-            this.callbacks.onNotify(`「${scene.title}」に確定しました`);
+            this.callbacks.onNotify(localize('Placed in “{0}”', '「{0}」に確定しました', scene.title));
           }
         }
       });

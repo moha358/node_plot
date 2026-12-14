@@ -1,6 +1,7 @@
 # 多言語化（英語版）と Genkou Sheet 連携の再設計 — 調査・考察
 
-* **Status:** Proposed（検討中・未着手） / 2026-12-03
+* **Status:** v0.2.0 実装済み / 2026-12-14
+* 以下は実装前の調査記録。実装ではマニフェストに package.nls、ホスト・Webview・コアに共通の localize を使用。原稿の既定拡張子設定と結合出力は対象外。
 * **関連:** [ADR-004](../../.memory/decisions.md)（genkou_sheet 連携設計）, ADR-009（本ドキュメントの提案）
 * **スコープ:** node_plot のみ多言語化する。genkou_sheet は日本語専用のまま（理由は §1）。
 

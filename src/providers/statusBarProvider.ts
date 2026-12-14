@@ -1,3 +1,4 @@
+import { localize } from '../locale';
 import * as vscode from 'vscode';
 import { summarizePlotStats } from '../core/plotAnalyzer';
 import { parsePlotDocument } from '../core/serializer';
@@ -21,11 +22,11 @@ export class StatusBarProvider implements vscode.Disposable {
 
     const hintBadge =
       stats.unresolvedForeshadowCount > 0
-        ? `$(warning) 未回収伏線:${stats.unresolvedForeshadowCount}`
-        : `$(check) 伏線OK`;
+        ? localize('$(warning) Open threads: {0}', '$(warning) 未回収伏線:{0}', stats.unresolvedForeshadowCount)
+        : localize('$(check) All threads linked', '$(check) 伏線OK');
 
-    this.item.text = `$(type-hierarchy-sub) シーン:${stats.sceneCount} / 人物:${stats.characterCount} / ${hintBadge}`;
-    this.item.tooltip = `Node Plot: 総ノード ${stats.totalNodes}件（クリックで時系列構成案をMarkdown出力）`;
+    this.item.text = localize('$(type-hierarchy-sub) Scenes: {0} / Characters: {1} / {2}', '$(type-hierarchy-sub) シーン:{0} / 人物:{1} / {2}', stats.sceneCount, stats.characterCount, hintBadge);
+    this.item.tooltip = localize('Node Plot: {0} nodes. Click to export a Markdown outline.', 'Node Plot: 総ノード {0}件（クリックで時系列構成案をMarkdown出力）', stats.totalNodes);
     this.item.show();
   }
 

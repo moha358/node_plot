@@ -2,6 +2,13 @@
 
 All notable changes to the "node-plot" extension will be documented in this file.
 
+## [0.2.0] - 2026-12-14
+
+- Node Plot now follows the VS Code display language, with Japanese and English interfaces, sample plots and Markdown outlines.
+- Dialogue capture accepts straight and curly double quotes and multiword speaker names. POV matching and certainty tags support English.
+- Genkou Sheet integration is optional. Sync requires an existing `.genkou.json`.
+- VS Code の表示言語に合わせて日本語・英語を切り替えます。英語のセリフ記法、視点人物、確定度タグに対応し、Genkou Sheet 連携を任意にしました。
+
 ## [0.1.4] - 2026-11-25
 
 ### Added

@@ -1,3 +1,5 @@
+import './hostLocale';
+import { localize } from './locale';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import * as vscode from 'vscode';
@@ -11,7 +13,7 @@ import {
   CompareWebviewToHostMessage,
 } from './core/types';
 import { captureLinesCommand } from './providers/lineCaptureCommand';
-import { buildPlotWebviewHtml, PlotEditorProvider } from './providers/plotEditorProvider';
+import { hasGenkou, buildPlotWebviewHtml, PlotEditorProvider } from './providers/plotEditorProvider';
 import { PlotOutlineTreeProvider } from './providers/plotOutlineTreeProvider';
 import { StatusBarProvider } from './providers/statusBarProvider';
 import {
@@ -60,6 +62,10 @@ function readBackupSettings() {
 }
 
 export function activate(context: vscode.ExtensionContext): void {
+  const updateGenkou = () => vscode.commands.executeCommand('setContext', 'nodePlot.genkouAvailable', hasGenkou());
+  void updateGenkou();
+  context.subscriptions.push(vscode.extensions.onDidChange(updateGenkou));
+
   const editorProvider = new PlotEditorProvider(context);
   const outlineTreeProvider = new PlotOutlineTreeProvider();
   const statusBarProvider = new StatusBarProvider();
@@ -201,7 +207,7 @@ export function activate(context: vscode.ExtensionContext): void {
       return false;
     }
     void vscode.window.showInformationMessage(
-      `「${displayName}」をバックアップの内容に戻しました。確認後に保存してください。`
+      localize('Restored “{0}”. Review the plot and save it to keep the changes.', '「{0}」をバックアップの内容に戻しました。確認後に保存してください。', displayName)
     );
     return true;
   };
@@ -243,11 +249,11 @@ export function activate(context: vscode.ExtensionContext): void {
 
   const applyBackup = async (diff: BackupDiffInfo) => {
     const choice = await vscode.window.showWarningMessage(
-      `「${diff.displayName}」の全体を、左側のバックアップの内容に置き換えますか？（元に戻す (Undo) で取り消せます）`,
+      localize('Replace all of “{0}” with the backup on the left? You can undo this.', '「{0}」の全体を、左側のバックアップの内容に置き換えますか？（元に戻す (Undo) で取り消せます）', diff.displayName),
       { modal: true },
-      '置き換える'
+      localize('Replace', '置き換える')
     );
-    if (choice !== '置き換える') {
+    if (choice !== localize('Replace', '置き換える')) {
       return;
     }
     try {
@@ -258,7 +264,7 @@ export function activate(context: vscode.ExtensionContext): void {
       await restoreSnapshotText(diff.target, text ?? '', diff.displayName);
     } catch (err) {
       void vscode.window.showErrorMessage(
-        `バックアップを復元できませんでした: ${errorMessage(err)}`
+        localize('Could not restore the backup: {0}', 'バックアップを復元できませんでした: {0}', errorMessage(err))
       );
     }
   };
@@ -267,7 +273,7 @@ export function activate(context: vscode.ExtensionContext): void {
     const diff = activeBackupDiff();
     if (!diff) {
       void vscode.window.showWarningMessage(
-        'バックアップとの差分画面を開いてから実行してください。'
+        localize('Open a backup comparison first.', 'バックアップとの差分画面を開いてから実行してください。')
       );
       return;
     }
@@ -287,7 +293,7 @@ export function activate(context: vscode.ExtensionContext): void {
   }) => {
     const panel = vscode.window.createWebviewPanel(
       'nodePlot.compare',
-      `${info.displayName}（バックアップと比較）`,
+      localize('{0} (compare with backup)', '{0}（バックアップと比較）', info.displayName),
       vscode.ViewColumn.Active,
       {
         enableScripts: true,
@@ -299,23 +305,23 @@ export function activate(context: vscode.ExtensionContext): void {
       panel.webview,
       context.extensionUri,
       'compare.js',
-      'バックアップと比較'
+      localize('Compare with backup', 'バックアップと比較')
     );
     const message: CompareHostToWebviewMessage = {
       type: 'INIT_COMPARE',
       config: editorProvider.readWorkspaceConfig(),
       fileName: info.displayName,
       left: {
-        label: 'バックアップ',
-        detail: new Date(info.backupTime).toLocaleString('ja-JP'),
+        label: localize('Backup', 'バックアップ'),
+        detail: new Date(info.backupTime).toLocaleString(localize('en', 'ja-JP')),
         text: info.backupText,
-        adoptLabel: 'こちら（バックアップ）を採用',
+        adoptLabel: localize('Use backup', 'こちら（バックアップ）を採用'),
       },
       right: {
-        label: '現在のプロット',
-        detail: '比較を開いた時点',
+        label: localize('Current plot', '現在のプロット'),
+        detail: localize('When comparison opened', '比較を開いた時点'),
         text: info.currentText,
-        adoptLabel: 'こちら（現在のプロット）を採用',
+        adoptLabel: localize('Keep current plot', 'こちら（現在のプロット）を採用'),
       },
     };
     panel.webview.onDidReceiveMessage(async (msg: CompareWebviewToHostMessage) => {
@@ -325,7 +331,7 @@ export function activate(context: vscode.ExtensionContext): void {
         if (msg.side === 'right') {
           panel.dispose();
           void vscode.window.showInformationMessage(
-            `「${info.displayName}」は現在の内容のまま変更していません。`
+            localize('Kept “{0}” unchanged.', '「{0}」は現在の内容のまま変更していません。', info.displayName)
           );
           return;
         }
@@ -335,7 +341,7 @@ export function activate(context: vscode.ExtensionContext): void {
           }
         } catch (err) {
           void vscode.window.showErrorMessage(
-            `バックアップを復元できませんでした: ${errorMessage(err)}`
+            localize('Could not restore the backup: {0}', 'バックアップを復元できませんでした: {0}', errorMessage(err))
           );
         }
       }
@@ -356,20 +362,20 @@ export function activate(context: vscode.ExtensionContext): void {
       const entries = backupStore.listEntries();
       if (entries.length === 0) {
         void vscode.window.showInformationMessage(
-          '復元できるバックアップはまだありません。'
+          localize('No backups available yet.', '復元できるバックアップはまだありません。')
         );
         return;
       }
       const picked = await vscode.window.showQuickPick(
         entries.map((e) => ({
           label: `$(type-hierarchy-sub) ${e.displayName}`,
-          description: new Date(e.updatedAt).toLocaleString('ja-JP'),
+          description: new Date(e.updatedAt).toLocaleString(localize('en', 'ja-JP')),
           detail: e.sourceUri.startsWith('file:')
             ? vscode.Uri.parse(e.sourceUri).fsPath
             : e.sourceUri,
           entry: e,
         })),
-        { title: 'バックアップから復元: プロットを選択', matchOnDetail: true }
+        { title: localize('Restore backup: Select a plot', 'バックアップから復元: プロットを選択'), matchOnDetail: true }
       );
       if (!picked) {
         return;
@@ -412,10 +418,8 @@ export function activate(context: vscode.ExtensionContext): void {
         .slice(0, 3)
         .join(' → ');
       return {
-        label: `$(history) ${new Date(s.updatedAt).toLocaleString('ja-JP')}`,
-        description: `ノード ${parsed.nodes.length}件・エッジ ${parsed.edges.length}件${
-          text === currentText ? '（現在のプロットと同じ）' : ''
-        }`,
+        label: `$(history) ${new Date(s.updatedAt).toLocaleString(localize('en', 'ja-JP'))}`,
+        description: localize('{0} nodes · {1} edges{2}', 'ノード {0}件・エッジ {1}件{2}', parsed.nodes.length, parsed.edges.length, text === currentText ? localize(' (same as current)', '（現在のプロットと同じ）') : ''),
         detail: `${parsed.title}${sceneNames ? ` | ${sceneNames}` : ''}`.slice(0, 80),
         snapshot: s,
         text,
@@ -423,7 +427,7 @@ export function activate(context: vscode.ExtensionContext): void {
     });
 
     const pickedSnapshot = await vscode.window.showQuickPick(snapshotItems, {
-      title: `バックアップから復元: ${displayName}（新しい順）`,
+      title: localize('Restore backup: {0} (newest first)', 'バックアップから復元: {0}（新しい順）', displayName),
     });
     if (!pickedSnapshot || !sourceUri) {
       return;
@@ -435,25 +439,25 @@ export function activate(context: vscode.ExtensionContext): void {
       ...(targetExists
         ? [
             {
-              label: '$(type-hierarchy-sub) プロットキャンバス2画面で比較して、どちらかを採用',
-              description: '左右連動・変更のあるノードを強調表示',
+              label: localize('$(type-hierarchy-sub) Compare canvases side by side and choose a version', '$(type-hierarchy-sub) プロットキャンバス2画面で比較して、どちらかを採用'),
+              description: localize('Pan and zoom together with changed nodes highlighted', '左右連動・変更のあるノードを強調表示'),
               id: 'compare' as const,
             },
             {
-              label: '$(diff) JSONテキストの差分を表示',
+              label: localize('$(diff) Show JSON diff', '$(diff) JSONテキストの差分を表示'),
               id: 'diff' as const,
             },
             {
-              label: '$(discard) プロットをこの内容に戻す',
-              description: '元に戻す (Undo) で取り消せます',
+              label: localize('$(discard) Restore this version', '$(discard) プロットをこの内容に戻す'),
+              description: localize('You can undo this change', '元に戻す (Undo) で取り消せます'),
               id: 'restore' as const,
             },
           ]
         : []),
-      { label: '$(new-file) 新しい未保存タブで開く', id: 'open' as const },
+      { label: localize('$(new-file) Open in a new unsaved tab', '$(new-file) 新しい未保存タブで開く'), id: 'open' as const },
     ];
     const action = await vscode.window.showQuickPick(actions, {
-      title: 'バックアップの操作を選択',
+      title: localize('Choose a backup action', 'バックアップの操作を選択'),
     });
     if (!action) {
       return;
@@ -471,7 +475,7 @@ export function activate(context: vscode.ExtensionContext): void {
       } else if (action.id === 'diff') {
         if (pickedSnapshot.text === currentText) {
           void vscode.window.showInformationMessage(
-            'このバックアップは現在のプロットと同じ内容です。より古い日時のバックアップを選ぶと差分を確認できます。'
+            localize('This backup matches the current plot. Select an older backup to see changes.', 'このバックアップは現在のプロットと同じ内容です。より古い日時のバックアップを選ぶと差分を確認できます。')
           );
           return;
         }
@@ -480,12 +484,12 @@ export function activate(context: vscode.ExtensionContext): void {
           'vscode.diff',
           left,
           currentUri(currentText ?? '', sourceUri, displayName),
-          `${displayName}（バックアップ ↔ 現在）`
+          localize('{0} (backup ↔ current)', '{0}（バックアップ ↔ 現在）', displayName)
         );
         syncBackupDiffContext();
-        const replace = '全体をこのバックアップに置き換える';
+        const replace = localize('Replace entire plot with this backup', '全体をこのバックアップに置き換える');
         const picked = await vscode.window.showInformationMessage(
-          '左がバックアップ、右が差分を開いた時点のプロットです。全体を戻すには、このボタンか差分画面右上のボタンを押してください。',
+          localize('The backup is on the left and the current version is on the right. Use this button or the one above the diff to restore the entire plot.', '左がバックアップ、右が差分を開いた時点のプロットです。全体を戻すには、このボタンか差分画面右上のボタンを押してください。'),
           replace
         );
         if (picked === replace) {
@@ -505,7 +509,7 @@ export function activate(context: vscode.ExtensionContext): void {
       }
     } catch (err) {
       void vscode.window.showErrorMessage(
-        `バックアップを復元できませんでした: ${errorMessage(err)}`
+        localize('Could not restore the backup: {0}', 'バックアップを復元できませんでした: {0}', errorMessage(err))
       );
     }
   };
@@ -562,7 +566,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('nodePlot.enableFolder', async () => {
       const folder = vscode.workspace.workspaceFolders?.[0];
       if (!folder) {
-        vscode.window.showWarningMessage('先にフォルダーをワークスペースとして開いてください。');
+        vscode.window.showWarningMessage(localize('Open a workspace folder first.', '先にフォルダーをワークスペースとして開いてください。'));
         return;
       }
       const { samplePlotPath } = enablePlotFolderOnDisk(folder.uri.fsPath, true);
@@ -571,7 +575,7 @@ export function activate(context: vscode.ExtensionContext): void {
         const uri = vscode.Uri.file(samplePlotPath);
         await vscode.commands.executeCommand('vscode.openWith', uri, PlotEditorProvider.viewType);
       }
-      vscode.window.showInformationMessage('このフォルダーをプロットプロジェクトとして有効化しました。');
+      vscode.window.showInformationMessage(localize('Enabled Node Plot for this folder.', 'このフォルダーをプロットプロジェクトとして有効化しました。'));
     }),
 
     vscode.commands.registerCommand('nodePlot.disableFolder', async () => {
@@ -581,7 +585,7 @@ export function activate(context: vscode.ExtensionContext): void {
       }
       disablePlotFolderOnDisk(folder.uri.fsPath);
       updateFolderContext();
-      vscode.window.showInformationMessage('プロットプロジェクト設定を解除しました。');
+      vscode.window.showInformationMessage(localize('Disabled Node Plot for this folder.', 'プロットプロジェクト設定を解除しました。'));
     }),
 
     vscode.commands.registerCommand('nodePlot.createPlotFile', async () => {
@@ -592,7 +596,7 @@ export function activate(context: vscode.ExtensionContext): void {
       const saveUri = await vscode.window.showSaveDialog({
         defaultUri,
         filters: { 'Node Plot File': ['nplot'] },
-        title: '新規プロットファイル (.nplot) の作成',
+        title: localize('Create a plot file (.nplot)', '新規プロットファイル (.nplot) の作成'),
       });
       if (!saveUri) {
         return;
@@ -607,7 +611,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('nodePlot.exportMarkdown', async () => {
       const active = editorProvider.getActivePlotDocument();
       if (!active) {
-        vscode.window.showInformationMessage('先にプロットファイル (.nplot) を開いてください。');
+        vscode.window.showInformationMessage(localize('Open a plot file (.nplot) first.', '先にプロットファイル (.nplot) を開いてください。'));
         return;
       }
       await editorProvider.exportPlotAsMarkdown(active.uri, active.doc);
@@ -616,7 +620,7 @@ export function activate(context: vscode.ExtensionContext): void {
     vscode.commands.registerCommand('nodePlot.syncGenkouOrder', async () => {
       const active = editorProvider.getActivePlotDocument();
       if (!active) {
-        vscode.window.showInformationMessage('先にプロットファイル (.nplot) を開いてください。');
+        vscode.window.showInformationMessage(localize('Open a plot file (.nplot) first.', '先にプロットファイル (.nplot) を開いてください。'));
         return;
       }
       await editorProvider.syncGenkouFromPlot(active.uri, active.doc);
@@ -639,7 +643,7 @@ export function activate(context: vscode.ExtensionContext): void {
         editorProvider.getActiveDocument()?.uri ??
         vscode.window.activeTextEditor?.document.uri;
       if (!targetUri) {
-        vscode.window.showInformationMessage('先にプロットファイル (.nplot) を開いてください。');
+        vscode.window.showInformationMessage(localize('Open a plot file (.nplot) first.', '先にプロットファイル (.nplot) を開いてください。'));
         return;
       }
       await vscode.commands.executeCommand('vscode.openWith', targetUri, 'default');
@@ -651,7 +655,7 @@ export function activate(context: vscode.ExtensionContext): void {
         vscode.window.activeTextEditor?.document.uri ??
         editorProvider.getActiveDocument()?.uri;
       if (!targetUri) {
-        vscode.window.showInformationMessage('先にプロットファイル (.nplot) を開いてください。');
+        vscode.window.showInformationMessage(localize('Open a plot file (.nplot) first.', '先にプロットファイル (.nplot) を開いてください。'));
         return;
       }
       await vscode.commands.executeCommand('vscode.openWith', targetUri, PlotEditorProvider.viewType);

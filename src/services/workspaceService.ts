@@ -1,3 +1,4 @@
+import { localize } from '../locale';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { createInitialPlotDocument, serializePlotDocument } from '../core/serializer';
@@ -62,7 +63,7 @@ export function enablePlotFolderOnDisk(
 
   if (createSampleIfEmpty && existingPlots.length === 0) {
     samplePlotPath = path.join(folderPath, 'story.nplot');
-    const initialDoc = createInitialPlotDocument(path.basename(folderPath) + ' プロット');
+    const initialDoc = createInitialPlotDocument(path.basename(folderPath) + localize(' Plot', ' プロット'));
     fs.writeFileSync(samplePlotPath, serializePlotDocument(initialDoc), 'utf8');
   }
 

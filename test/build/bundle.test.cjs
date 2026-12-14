@@ -29,6 +29,8 @@ describe('Production Bundle Verification (dist/)', () => {
     const registeredContentProviders = [];
 
     const vscodeMock = {
+      env: { language: "en" },
+      extensions: { getExtension: () => undefined, onDidChange: () => ({ dispose() {} }) },
       window: {
         createStatusBarItem: () => ({ show() {}, hide() {}, dispose() {} }),
         registerCustomEditorProvider: (viewType) => {

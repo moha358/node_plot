@@ -1,3 +1,4 @@
+import { localize } from '../locale';
 import {
   PlotDocument,
   PlotNode,
@@ -121,7 +122,7 @@ export function detectUnresolvedForeshadows(doc: PlotDocument): UnresolvedForesh
           sourceNodeId: node.id,
           sourceNodeTitle: node.title,
           kind: 'foreshadow_node_unplanted',
-          statusLabel: '未提示・未回収（シーン未接続）',
+          statusLabel: localize('No setup or payoff scene', '未提示・未回収（シーン未接続）'),
         });
       } else if (incoming.length === 0) {
         results.push({
@@ -130,7 +131,7 @@ export function detectUnresolvedForeshadows(doc: PlotDocument): UnresolvedForesh
           sourceNodeId: node.id,
           sourceNodeTitle: node.title,
           kind: 'foreshadow_node_unplanted',
-          statusLabel: '提示シーン未設定（回収先のみ接続）',
+          statusLabel: localize('Missing setup scene', '提示シーン未設定（回収先のみ接続）'),
         });
       } else if (outgoing.length === 0) {
         results.push({
@@ -139,7 +140,7 @@ export function detectUnresolvedForeshadows(doc: PlotDocument): UnresolvedForesh
           sourceNodeId: node.id,
           sourceNodeTitle: node.title,
           kind: 'foreshadow_node_unresolved',
-          statusLabel: '未回収（回収シーンへ未接続）',
+          statusLabel: localize('Missing payoff scene', '未回収（回収シーンへ未接続）'),
         });
       }
     } else if (node.category === 'scene') {
@@ -157,7 +158,7 @@ export function detectUnresolvedForeshadows(doc: PlotDocument): UnresolvedForesh
             sourceNodeId: node.id,
             sourceNodeTitle: node.title,
             kind: 'scene_plant_unconnected',
-            statusLabel: `シーン「${node.title}」の伏線端子「${sock.label}」が未回収`,
+            statusLabel: localize('“{0}” has no payoff for “{1}”', 'シーン「{0}」の伏線端子「{1}」が未回収', node.title, sock.label),
           });
         }
       }
@@ -236,7 +237,7 @@ export function getSceneConnectedElements(
         const label =
           source.category === 'foreshadow'
             ? source.title
-            : edge.label || `${source.title}からの伏線`;
+            : edge.label || localize('Setup in {0}', '{0}からの伏線', source.title);
         resolvedForeshadows.push(label);
       } else if (edge.dataType === 'item') {
         if (!items.some((i) => i.id === source.id)) {
@@ -252,7 +253,7 @@ export function getSceneConnectedElements(
         const label =
           target.category === 'foreshadow'
             ? target.title
-            : edge.label || `${target.title}への伏線`;
+            : edge.label || localize('Payoff in {0}', '{0}への伏線', target.title);
         plantedForeshadows.push(label);
       }
     }
@@ -283,7 +284,7 @@ export function summarizePlotStats(doc: PlotDocument): PlotSummaryStats {
 function normalizePersonName(text: string): string {
   return text
     .replace(/（[^）]*）|\([^)]*\)/g, '')
-    .replace(/^(主人公|視点)[:：]/, '')
+    .replace(/^\s*(主人公|視点|Protagonist|POV)\s*[:：]/i, '')
     .replace(/\s+/g, '')
     .trim();
 }

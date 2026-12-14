@@ -1,3 +1,4 @@
+import { localize } from '../../locale';
 import { computeFrameHierarchy, getNodeFramePath } from '../../core/frameLayout';
 import { appearanceCellKey, buildAppearanceMatrix } from '../../core/plotAnalyzer';
 import { PlotDocument, PlotNode } from '../../core/types';
@@ -20,7 +21,7 @@ function groupCharactersByFrame(doc: PlotDocument): CharacterGroup[] {
   const groups = new Map<string, { label: string; framed: boolean; items: PlotNode[] }>();
   for (const c of [...characters].sort(byPosition)) {
     const path = getNodeFramePath(doc, c.id, hierarchy);
-    const label = path.length > 0 ? path.map((f) => f.title).join(' › ') : '（枠なし）';
+    const label = path.length > 0 ? path.map((f) => f.title).join(' › ') : localize('(Ungrouped)', '（枠なし）');
     const g = groups.get(label) ?? { label, framed: path.length > 0, items: [] };
     g.items.push(c);
     groups.set(label, g);
@@ -60,7 +61,7 @@ export class AppearanceMatrixView {
     const legend = document.createElement('div');
     legend.className = 'nplot-matrix-legend';
     legend.textContent =
-      '● 登場　◎ 登場＋視点人物　○ 視点人物だが未接続　｜セルをクリックで登場を付け外し・人物名／シーン名クリックでキャンバスへ移動';
+      localize('● Present   ◎ Present and POV   ○ POV without a link   |   Click a cell to toggle an appearance or a name to go to the canvas.', '● 登場　◎ 登場＋視点人物　○ 視点人物だが未接続　｜セルをクリックで登場を付け外し・人物名／シーン名クリックでキャンバスへ移動');
     this.element.appendChild(legend);
 
     if (matrix.scenes.length === 0 || matrix.characters.length === 0) {
@@ -68,8 +69,8 @@ export class AppearanceMatrixView {
       empty.className = 'nplot-matrix-empty';
       empty.textContent =
         matrix.scenes.length === 0
-          ? 'シーンノードがありません。キャンバスでシーンを追加してください。'
-          : 'キャラクターノードがありません。キャンバスでキャラクターを追加してください。';
+          ? localize('Add a scene on the canvas to get started.', 'シーンノードがありません。キャンバスでシーンを追加してください。')
+          : localize('Add a character on the canvas to get started.', 'キャラクターノードがありません。キャンバスでキャラクターを追加してください。');
       this.element.appendChild(empty);
       return;
     }
@@ -83,7 +84,7 @@ export class AppearanceMatrixView {
     const corner = document.createElement('th');
     corner.className = 'nplot-matrix-corner';
     corner.rowSpan = 2;
-    corner.textContent = '人物 ＼ シーン';
+    corner.textContent = localize('Cast / Scene', '人物 ＼ シーン');
     chapterRow.appendChild(corner);
     let runStart = 0;
     for (let i = 1; i <= matrix.scenes.length; i++) {
@@ -103,7 +104,7 @@ export class AppearanceMatrixView {
     statHead.className = 'nplot-matrix-stat-head';
     statHead.colSpan = 2;
     statHead.rowSpan = 2;
-    statHead.textContent = '登場 / 視点';
+    statHead.textContent = localize('Cast / POV', '登場 / 視点');
     chapterRow.appendChild(statHead);
     thead.appendChild(chapterRow);
 
@@ -115,12 +116,12 @@ export class AppearanceMatrixView {
       const sp = scene.sceneParams;
       const lines = [
         `${idx + 1}. ${scene.title}`,
-        sp?.chapter ? `章: ${sp.chapter}` : '',
-        sp?.pov ? `視点: ${sp.pov}` : '視点: 未設定',
-        sp?.timepoint ? `作中時間: ${sp.timepoint}` : '',
+        sp?.chapter ? localize('Chapter: {0}', '章: {0}', sp.chapter) : '',
+        sp?.pov ? localize('POV: {0}', '視点: {0}', sp.pov) : localize('POV: Unset', '視点: 未設定'),
+        sp?.timepoint ? localize('Story time: {0}', '作中時間: {0}', sp.timepoint) : '',
       ].filter(Boolean);
       if (matrix.unmatchedPovSceneIds.has(scene.id)) {
-        lines.push('⚠ 視点の記述がどのキャラクター名とも一致しません');
+        lines.push(localize('⚠ No character matches this POV', '⚠ 視点の記述がどのキャラクター名とも一致しません'));
         th.classList.add('is-pov-unmatched');
       }
       th.title = lines.join('\n');
@@ -141,7 +142,7 @@ export class AppearanceMatrixView {
     const tbody = document.createElement('tbody');
     const totalCols = matrix.scenes.length + 3;
     for (const group of groups) {
-      if (groups.length > 1 || group.label !== '（枠なし）') {
+      if (groups.length > 1 || group.label !== localize('(Ungrouped)', '（枠なし）')) {
         const gRow = document.createElement('tr');
         gRow.className = 'nplot-matrix-group-row';
         const gCell = document.createElement('th');
@@ -180,7 +181,7 @@ export class AppearanceMatrixView {
           } else {
             btn.textContent = '';
           }
-          btn.title = `${c.title} × ${scene.title}\n${cell?.appears ? 'クリックで登場を外す' : 'クリックで登場させる'}`;
+          btn.title = localize('{0} × {1}\n{2}', '{0} × {1}\n{2}', c.title, scene.title, cell?.appears ? localize('Click to remove appearance', 'クリックで登場を外す') : localize('Click to add appearance', 'クリックで登場させる'));
           btn.addEventListener('click', () => this.callbacks.onToggleAppearance(c.id, scene.id));
           td.appendChild(btn);
           tr.appendChild(td);
@@ -199,7 +200,7 @@ export class AppearanceMatrixView {
         const tdA = document.createElement('td');
         tdA.className = 'nplot-matrix-stat';
         tdA.textContent = String(appearCount);
-        tdA.title = longestAbsent > 0 ? `登場の間の最長不在: ${longestAbsent} シーン連続` : '';
+        tdA.title = longestAbsent > 0 ? localize('Longest absence between appearances: {0} scenes', '登場の間の最長不在: {0} シーン連続', longestAbsent) : '';
         const tdP = document.createElement('td');
         tdP.className = 'nplot-matrix-stat';
         tdP.textContent = String(povCount);
@@ -213,7 +214,7 @@ export class AppearanceMatrixView {
     footRow.className = 'nplot-matrix-foot';
     const footTh = document.createElement('th');
     footTh.className = 'nplot-matrix-name';
-    footTh.textContent = '登場人数';
+    footTh.textContent = localize('Cast size', '登場人数');
     footRow.appendChild(footTh);
     for (const scene of matrix.scenes) {
       const td = document.createElement('td');

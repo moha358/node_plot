@@ -1,3 +1,4 @@
+import { localize } from '../../locale';
 import {
   FRAME_MIN_HEIGHT,
   FRAME_MIN_WIDTH,
@@ -183,25 +184,25 @@ export class InteractionController {
 
     this.jsonStatusEl = document.createElement('span');
     this.jsonStatusEl.className = 'nplot-json-status is-valid';
-    this.jsonStatusEl.textContent = '✓ JSON構文: 正常';
+    this.jsonStatusEl.textContent = localize('✓ Valid JSON', '✓ JSON構文: 正常');
 
     const jsonActions = document.createElement('div');
     jsonActions.className = 'nplot-toolbar-group';
 
     const formatBtn = document.createElement('button');
     formatBtn.className = 'nplot-btn';
-    formatBtn.textContent = 'JSON整形';
-    formatBtn.title = '現在のプロット構造でJSONを綺麗にインデント整形';
+    formatBtn.textContent = localize('Format JSON', 'JSON整形');
+    formatBtn.title = localize('Indent the current plot JSON', '現在のプロット構造でJSONを綺麗にインデント整形');
     formatBtn.addEventListener('click', () => {
       this.jsonTextarea.value = serializePlotDocument(this.doc);
       this.jsonStatusEl.className = 'nplot-json-status is-valid';
-      this.jsonStatusEl.textContent = '✓ JSON構文: 整形済み';
+      this.jsonStatusEl.textContent = localize('✓ JSON formatted', '✓ JSON構文: 整形済み');
     });
 
     const nativeEditorBtn = document.createElement('button');
     nativeEditorBtn.className = 'nplot-btn';
-    nativeEditorBtn.textContent = 'VS Code標準エディタで開く';
-    nativeEditorBtn.title = 'VS Code標準のJSONテキストエディタに切り替えて開く';
+    nativeEditorBtn.textContent = localize('Open in text editor', 'VS Code標準エディタで開く');
+    nativeEditorBtn.title = localize('Switch to the VS Code JSON editor', 'VS Code標準のJSONテキストエディタに切り替えて開く');
     nativeEditorBtn.addEventListener('click', () => this.bridge.openInTextEditor());
 
     jsonActions.append(formatBtn, nativeEditorBtn);
@@ -215,13 +216,13 @@ export class InteractionController {
         JSON.parse(this.jsonTextarea.value);
         const parsed = parsePlotDocument(this.jsonTextarea.value);
         this.jsonStatusEl.className = 'nplot-json-status is-valid';
-        this.jsonStatusEl.textContent = `✓ JSON構文: 正常（ノード ${parsed.nodes.length}件・エッジ ${parsed.edges.length}件）`;
+        this.jsonStatusEl.textContent = localize('✓ Valid JSON ({0} nodes, {1} edges)', '✓ JSON構文: 正常（ノード {0}件・エッジ {1}件）', parsed.nodes.length, parsed.edges.length);
         this.commit({ ...parsed, viewport: this.doc.viewport }, { render: false });
         this.renderSidePanels();
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         this.jsonStatusEl.className = 'nplot-json-status is-error';
-        this.jsonStatusEl.textContent = `⚠ JSON構文エラー: ${msg}`;
+        this.jsonStatusEl.textContent = localize('⚠ JSON error: {0}', '⚠ JSON構文エラー: {0}', msg);
       }
     });
 
@@ -232,20 +233,20 @@ export class InteractionController {
     this.parseErrorElement.className = 'nplot-parse-error is-hidden';
     const peTitle = document.createElement('div');
     peTitle.className = 'nplot-parse-error-title';
-    peTitle.textContent = '⚠ プロットファイルの JSON が壊れているため、編集を一時停止しています';
+    peTitle.textContent = localize('⚠ Editing paused because the plot contains invalid JSON', '⚠ プロットファイルの JSON が壊れているため、編集を一時停止しています');
     this.parseErrorMessageEl = document.createElement('div');
     this.parseErrorMessageEl.className = 'nplot-parse-error-message';
     const peHelp = document.createElement('div');
     peHelp.className = 'nplot-help';
     peHelp.textContent =
-      'データを守るため、修正されるまでキャンバスからの変更は保存しません。テキストエディタで修正するか、⌘Z で直前の状態に戻すと自動で再開します。';
+      localize('Canvas changes are paused to protect your work. Fix the file in the text editor or undo with Ctrl/Cmd+Z to resume.', 'データを守るため、修正されるまでキャンバスからの変更は保存しません。テキストエディタで修正するか、⌘Z で直前の状態に戻すと自動で再開します。');
     const peBtn = document.createElement('button');
     peBtn.className = 'nplot-btn is-primary';
-    peBtn.textContent = 'テキストエディタで開いて修正';
+    peBtn.textContent = localize('Fix in text editor', 'テキストエディタで開いて修正');
     peBtn.addEventListener('click', () => this.bridge.openInTextEditor());
     const peRestore = document.createElement('button');
     peRestore.className = 'nplot-btn';
-    peRestore.textContent = 'バックアップから復元';
+    peRestore.textContent = localize('Restore backup', 'バックアップから復元');
     peRestore.addEventListener('click', () => this.bridge.requestRestoreBackup());
     const peActions = document.createElement('div');
     peActions.className = 'nplot-field-row';
@@ -375,7 +376,7 @@ export class InteractionController {
         this.setSelection({}, false);
         this.commit(next);
         if (withContents) {
-          this.toast.show('枠と中身を削除しました（⌘Z / Ctrl+Z で元に戻せます）');
+          this.toast.show(localize('Deleted the group and its contents. Ctrl/Cmd+Z to undo.', '枠と中身を削除しました（⌘Z / Ctrl+Z で元に戻せます）'));
         }
       },
       onFocusNode: (nodeId) => this.focusNode(nodeId),
@@ -472,7 +473,7 @@ export class InteractionController {
   /** ドキュメント変更の確定（TextDocument へ反映）。JSON 破損中は保存しない。 */
   private commit(next: PlotDocument, options: { render?: boolean } = {}): void {
     if (this.parseError) {
-      this.toast.show('JSON が壊れているため変更を保存できません。先にファイルを修正してください。', 'warning');
+      this.toast.show(localize('Fix the JSON errors before saving changes.', 'JSON が壊れているため変更を保存できません。先にファイルを修正してください。'), 'warning');
       return;
     }
     this.doc = next;
@@ -575,7 +576,7 @@ export class InteractionController {
       if (document.activeElement !== this.jsonTextarea) {
         this.jsonTextarea.value = serializePlotDocument(this.doc);
         this.jsonStatusEl.className = 'nplot-json-status is-valid';
-        this.jsonStatusEl.textContent = `✓ JSON構文: 正常（ノード ${this.doc.nodes.length}件・エッジ ${this.doc.edges.length}件）`;
+        this.jsonStatusEl.textContent = localize('✓ Valid JSON ({0} nodes, {1} edges)', '✓ JSON構文: 正常（ノード {0}件・エッジ {1}件）', this.doc.nodes.length, this.doc.edges.length);
       }
     } else if (mode === 'matrix') {
       this.matrixView.render(this.doc);
@@ -592,7 +593,7 @@ export class InteractionController {
     this.outlinePanel.render(this.doc, this.showOutlineDrawer);
   }
 
-  private renderToolbar(): void {
+  public renderToolbar(): void {
     this.toolbar.render(this.doc, this.config, {
       filterQuery: this.filterQuery,
       certaintyFilter: this.certaintyFilter,
@@ -742,7 +743,7 @@ export class InteractionController {
       .filter((n) => nodeMatchesFilters(n, this.filterQuery, this.certaintyFilter))
       .sort((a, b) => a.y - b.y || a.x - b.x);
     if (matches.length === 0) {
-      this.toast.show('一致するノードはありません。', 'warning');
+      this.toast.show(localize('No matching nodes.', '一致するノードはありません。'), 'warning');
       return;
     }
     const len = matches.length;
@@ -751,7 +752,7 @@ export class InteractionController {
       : (this.searchCursor + 1) % len;
     this.switchViewMode('node');
     this.focusNode(matches[this.searchCursor].id);
-    this.toast.show(`${this.searchCursor + 1} / ${len} 件目：${matches[this.searchCursor].title}`);
+    this.toast.show(localize('{0} / {1} — {2}', '{0} / {1} 件目：{2}', this.searchCursor + 1, len, matches[this.searchCursor].title));
   }
 
   private handleWheelZoom(e: WheelEvent): void {
@@ -1157,7 +1158,7 @@ export class InteractionController {
           (s) => s.direction === 'in' && s.dataType === drag.dataType
         )?.id;
         if (!toSocketId && toNodeId !== drag.fromNodeId) {
-          this.toast.show('このノードには同じ種類の入力端子がありません。', 'warning');
+          this.toast.show(localize('This node has no matching input socket.', 'このノードには同じ種類の入力端子がありません。'), 'warning');
           return;
         }
       }
@@ -1183,7 +1184,7 @@ export class InteractionController {
     this.commit(promoteNodeCategory(this.doc, nodeId, cat));
     if (lost > 0) {
       this.toast.show(
-        `種別を変更したため、合わない端子の接続 ${lost} 本が外れました（⌘Z / Ctrl+Z で元に戻せます）`,
+        localize('Incompatible connections removed after changing type: {0}. Ctrl/Cmd+Z to undo.', '種別を変更したため、合わない端子の接続 {0} 本が外れました（⌘Z / Ctrl+Z で元に戻せます）', lost),
         'warning',
         5200
       );
@@ -1197,7 +1198,7 @@ export class InteractionController {
       this.setSelection({}, false);
       this.commit(next);
       if (count > 1) {
-        this.toast.show(`${count} 件のノードを削除しました（⌘Z / Ctrl+Z で元に戻せます）`);
+        this.toast.show(localize('Nodes deleted: {0}. Ctrl/Cmd+Z to undo.', '{0} 件のノードを削除しました（⌘Z / Ctrl+Z で元に戻せます）', count));
       }
     } else if (this.selectedEdgeId) {
       const next = removeEdge(this.doc, this.selectedEdgeId);
@@ -1207,7 +1208,7 @@ export class InteractionController {
       const frameId = this.selectedFrameId;
       this.setSelection({}, false);
       this.commit({ ...this.doc, frames: this.doc.frames.filter((f) => f.id !== frameId) });
-      this.toast.show('枠を削除しました（中のノードは残っています）');
+      this.toast.show(localize('Removed the frame and kept its contents.', '枠を削除しました（中のノードは残っています）'));
     }
   }
 
@@ -1238,7 +1239,7 @@ export class InteractionController {
     const allCharacters = selectedNodes.every((n) => n.category === 'character');
     const { document: next, frame } = wrapInNewFrame(this.doc, rects, {
       id: `frame_${Date.now()}`,
-      title: allCharacters ? '新しい組織・グループ' : '新しいグループ',
+      title: allCharacters ? localize('New organization', '新しい組織・グループ') : localize('New group', '新しいグループ'),
       colorTag: allCharacters ? 'green' : 'blue',
     });
     if (!frame) {
@@ -1246,7 +1247,7 @@ export class InteractionController {
     }
     this.setSelection({ frameId: frame.id }, false);
     this.commit(next);
-    this.toast.show('枠を作成しました。見出しをダブルクリックすると名前を変更できます。');
+    this.toast.show(localize('Group created. Double-click its title to rename it.', '枠を作成しました。見出しをダブルクリックすると名前を変更できます。'));
   }
 
   private addNodeAtViewportCenter(category: NodeCategory): void {
@@ -1268,7 +1269,7 @@ export class InteractionController {
     const { panX, panY, zoom } = this.doc.viewport;
     const newFrame = {
       id: `frame_${Date.now()}`,
-      title: `第${this.doc.frames.length + 1}幕・エリア`,
+      title: localize('Act {0}', '第{0}幕・エリア', this.doc.frames.length + 1),
       x: this.snap(((rect.width || 700) / 2 - panX) / zoom - 240),
       y: this.snap(((rect.height || 450) / 2 - panY) / zoom - 150),
       width: 500,
@@ -1312,7 +1313,7 @@ export class InteractionController {
     if (isCut) {
       this.deleteSelection();
     } else {
-      this.toast.show(`${payload.nodes.length} 件のノードをコピーしました`);
+      this.toast.show(localize('Nodes copied: {0}', '{0} 件のノードをコピーしました', payload.nodes.length));
     }
   }
 

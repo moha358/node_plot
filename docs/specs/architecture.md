@@ -154,3 +154,6 @@ node_plot/
 | **Socket & Wire Colors** | `--nplot-socket-flow`, `--nplot-socket-character`, `--nplot-socket-foreshadow`, `--nplot-socket-item` | B案の4種のソケット型（時系列・人物・伏線・条件アイテム）に対応する端子色・ベジェ曲線色 |
 | **Status & Alert** | `--nplot-status-unresolved`, `--nplot-status-resolved`, `--nplot-highlight-glow`, `--nplot-dim-opacity` | 未回収伏線の警告色、関連トレース時のハイライト発光・非関連ノードの減光率 |
 | **Typography & Spacing** | `--nplot-font-sans`, `--nplot-font-mono`, `--nplot-node-width`, `--nplot-socket-size`, `--nplot-radius-md`, `--nplot-shadow-card` | フォントファミリー、ノード標準幅、ソケット端子径、角丸、ドロップシャドウ |
+
+### Display language and optional Genkou Sheet integration
+The host initializes the shared locale from VS Code before loading UI metadata. Both webviews read the normalized language from the HTML lang attribute. The editor receives Genkou availability via the body data attribute and GENKOU_AVAILABILITY messages on extension changes. Manifest strings use package.nls files.

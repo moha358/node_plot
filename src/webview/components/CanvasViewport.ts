@@ -1,3 +1,4 @@
+import { localize } from '../../locale';
 import {
   RESIZE_HANDLES,
   Rect,
@@ -130,7 +131,7 @@ export class CanvasViewport {
     const zoomOutBtn = document.createElement('button');
     zoomOutBtn.className = 'nplot-btn';
     zoomOutBtn.textContent = '−';
-    zoomOutBtn.title = '縮小 (-5%)';
+    zoomOutBtn.title = localize('Zoom out (−5%)', '縮小 (-5%)');
     zoomOutBtn.addEventListener('click', () => {
       const current = Number(this.zoomSlider.value) / 100;
       this.callbacks.onSetZoomLevel(Math.max(0.25, current - 0.05), true);
@@ -143,7 +144,7 @@ export class CanvasViewport {
     this.zoomSlider.max = '200';
     this.zoomSlider.step = '1';
     this.zoomSlider.value = '100';
-    this.zoomSlider.title = 'ドラッグで拡大・縮小 (25% 〜 200%)';
+    this.zoomSlider.title = localize('Drag to zoom (25% to 200%)', 'ドラッグで拡大・縮小 (25% 〜 200%)');
     this.zoomSlider.addEventListener('input', () => {
       this.callbacks.onSetZoomLevel(Number(this.zoomSlider.value) / 100, false);
     });
@@ -154,7 +155,7 @@ export class CanvasViewport {
     const zoomInBtn = document.createElement('button');
     zoomInBtn.className = 'nplot-btn';
     zoomInBtn.textContent = '+';
-    zoomInBtn.title = '拡大 (+5%)';
+    zoomInBtn.title = localize('Zoom in (+5%)', '拡大 (+5%)');
     zoomInBtn.addEventListener('click', () => {
       const current = Number(this.zoomSlider.value) / 100;
       this.callbacks.onSetZoomLevel(Math.min(2.0, current + 0.05), true);
@@ -163,13 +164,13 @@ export class CanvasViewport {
     this.zoomPctBtn = document.createElement('button');
     this.zoomPctBtn.className = 'nplot-btn nplot-zoom-pct';
     this.zoomPctBtn.textContent = '100%';
-    this.zoomPctBtn.title = 'クリックで100%等倍表示にリセット';
+    this.zoomPctBtn.title = localize('Reset zoom to 100%', 'クリックで100%等倍表示にリセット');
     this.zoomPctBtn.addEventListener('click', () => this.callbacks.onResetZoom());
 
     const fitBtn = document.createElement('button');
     fitBtn.className = 'nplot-btn';
-    fitBtn.textContent = '全体表示';
-    fitBtn.title = 'すべてのノードと枠がキャンバス内に収まるよう自動調整';
+    fitBtn.textContent = localize('Fit all', '全体表示');
+    fitBtn.title = localize('Fit all nodes and groups on the canvas', 'すべてのノードと枠がキャンバス内に収まるよう自動調整');
     fitBtn.addEventListener('click', () => this.callbacks.onFitView());
 
     this.zoomHudElement.append(zoomOutBtn, this.zoomSlider, zoomInBtn, this.zoomPctBtn, fitBtn);
@@ -181,17 +182,17 @@ export class CanvasViewport {
     this.wireLegendElement.addEventListener('dblclick', (e) => e.stopPropagation());
     const legendTitle = document.createElement('span');
     legendTitle.className = 'nplot-wire-legend-title';
-    legendTitle.textContent = 'ワイヤー';
+    legendTitle.textContent = localize('Wires', 'ワイヤー');
     this.wireLegendElement.appendChild(legendTitle);
     for (const t of WIRE_TYPES) {
       const meta = SOCKET_TYPE_META[t];
       const btn = document.createElement('button');
       btn.className = 'nplot-btn nplot-wire-toggle is-active';
-      btn.title = `${meta.label} のワイヤーを表示／非表示`;
+      btn.title = localize('Toggle wires for {0}', '{0} のワイヤーを表示／非表示', meta.label);
       const sym = document.createElement('span');
       sym.textContent = meta.symbol;
       sym.style.color = meta.cssColorVar;
-      btn.append(sym, document.createTextNode(meta.label.split('（')[0].split('・')[0]));
+      btn.append(sym, document.createTextNode(meta.label.split('（')[0].split(localize(' · ', '・'))[0]));
       btn.addEventListener('click', () => this.callbacks.onToggleWireType(t));
       this.wireButtons.set(t, btn);
       this.wireLegendElement.appendChild(btn);
@@ -284,7 +285,7 @@ export class CanvasViewport {
       titleSpan.textContent = frame.title;
       header.appendChild(titleSpan);
       if (this.interactive) {
-        header.title = 'ドラッグで中身ごと移動／ダブルクリックで名前を編集';
+        header.title = localize('Drag to move the group and its contents. Double-click to rename.', 'ドラッグで中身ごと移動／ダブルクリックで名前を編集');
         header.addEventListener('pointerdown', (e) => {
           if (e.button !== 0) {
             return;

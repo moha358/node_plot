@@ -101,6 +101,21 @@ describe('Services (対象フォルダー管理・BackupStore・比較差分・M
     }
   });
 
+  it('does not create or overwrite missing or malformed Genkou configuration', () => {
+    const folder = fs.mkdtempSync(path.join(os.tmpdir(), 'node_plot_sync_'));
+    const config = path.join(folder, '.genkou.json');
+    try {
+      const sync = () => syncSceneOrderToGenkouFile(folder, createInitialPlotDocument());
+      assert.throws(sync);
+      assert.equal(fs.existsSync(config), false);
+      fs.writeFileSync(config, '{');
+      assert.throws(sync);
+      assert.equal(fs.readFileSync(config, 'utf8'), '{');
+    } finally {
+      fs.rmSync(folder, { recursive: true, force: true });
+    }
+  });
+
   it('Markdown構成案の生成と .genkou.json への原稿順序同期、安全なパス解決が機能する', () => {
     const doc = createInitialPlotDocument('時計塔の謎');
     const md = generateMarkdownOutline(doc);

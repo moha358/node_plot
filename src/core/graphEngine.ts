@@ -1,3 +1,4 @@
+import { localize } from '../locale';
 import { detachLinesFromNodes } from './lineShelf';
 import {
   EdgeLineStyle,
@@ -17,28 +18,28 @@ export function getDefaultSocketsForCategory(category: NodeCategory): PlotSocket
       return [];
     case 'scene':
       return [
-        { id: 'flow_in', label: '前段シーン', dataType: 'flow', direction: 'in' },
-        { id: 'chars_in', label: '登場人物', dataType: 'character', direction: 'in' },
-        { id: 'foreshadow_resolve', label: '伏線回収', dataType: 'foreshadow', direction: 'in' },
-        { id: 'condition_in', label: '前提・アイテム', dataType: 'item', direction: 'in' },
-        { id: 'flow_out', label: '次段シーン', dataType: 'flow', direction: 'out' },
-        { id: 'foreshadow_plant', label: '伏線提示', dataType: 'foreshadow', direction: 'out' },
-        { id: 'state_out', label: '状態変化・獲得', dataType: 'item', direction: 'out' },
+        { id: 'flow_in', label: localize('Previous', '前段シーン'), dataType: 'flow', direction: 'in' },
+        { id: 'chars_in', label: localize('Characters', '登場人物'), dataType: 'character', direction: 'in' },
+        { id: 'foreshadow_resolve', label: localize('Payoff', '伏線回収'), dataType: 'foreshadow', direction: 'in' },
+        { id: 'condition_in', label: localize('Requires', '前提・アイテム'), dataType: 'item', direction: 'in' },
+        { id: 'flow_out', label: localize('Next', '次段シーン'), dataType: 'flow', direction: 'out' },
+        { id: 'foreshadow_plant', label: localize('Setup', '伏線提示'), dataType: 'foreshadow', direction: 'out' },
+        { id: 'state_out', label: localize('Changes', '状態変化・獲得'), dataType: 'item', direction: 'out' },
       ];
     case 'character':
       return [
-        { id: 'relation_in', label: '初期状態・所属', dataType: 'item', direction: 'in' },
-        { id: 'appear_out', label: 'シーン登場', dataType: 'character', direction: 'out' },
+        { id: 'relation_in', label: localize('Affiliation', '初期状態・所属'), dataType: 'item', direction: 'in' },
+        { id: 'appear_out', label: localize('Appears in', 'シーン登場'), dataType: 'character', direction: 'out' },
       ];
     case 'foreshadow':
       return [
-        { id: 'planted_by', label: '提示シーン', dataType: 'foreshadow', direction: 'in' },
-        { id: 'resolved_by', label: '回収シーン', dataType: 'foreshadow', direction: 'out' },
+        { id: 'planted_by', label: localize('Set up in', '提示シーン'), dataType: 'foreshadow', direction: 'in' },
+        { id: 'resolved_by', label: localize('Paid off in', '回収シーン'), dataType: 'foreshadow', direction: 'out' },
       ];
     case 'world_item':
       return [
-        { id: 'acquired_from', label: '発生・入手元', dataType: 'item', direction: 'in' },
-        { id: 'used_in', label: '使用・参照先', dataType: 'item', direction: 'out' },
+        { id: 'acquired_from', label: localize('Source', '発生・入手元'), dataType: 'item', direction: 'in' },
+        { id: 'used_in', label: localize('Used in', '使用・参照先'), dataType: 'item', direction: 'out' },
       ];
   }
 }
@@ -58,11 +59,11 @@ export function createNode(options: CreateNodeOptions = {}): PlotNode {
   const category = options.category ?? 'note';
   const id = options.id ?? `node_${Date.now()}_${nodeCounter++}`;
   const defaultTitles: Record<NodeCategory, string> = {
-    note: '新規アイデアメモ',
-    scene: '新規シーン',
-    character: '新規キャラクター',
-    foreshadow: '新規の伏線・謎',
-    world_item: '新規設定・アイテム',
+    note: localize('New idea', '新規アイデアメモ'),
+    scene: localize('New scene', '新規シーン'),
+    character: localize('New character', '新規キャラクター'),
+    foreshadow: localize('New mystery', '新規の伏線・謎'),
+    world_item: localize('New item', '新規設定・アイテム'),
   };
 
   const base: PlotNode = {
@@ -84,7 +85,7 @@ function ensureCategoryParams(node: PlotNode, category: NodeCategory): PlotNode 
   const updated: PlotNode = { ...node, category };
   if (category === 'scene' && !updated.sceneParams) {
     updated.sceneParams = {
-      chapter: '第1章',
+      chapter: localize('Chapter 1', '第1章'),
       timepoint: '',
       pov: '',
       tension: 0,
@@ -93,7 +94,7 @@ function ensureCategoryParams(node: PlotNode, category: NodeCategory): PlotNode 
     };
   } else if (category === 'character' && !updated.characterParams) {
     updated.characterParams = {
-      role: '主要人物',
+      role: localize('Main cast', '主要人物'),
       goal: '',
       flaw: '',
     };
@@ -104,7 +105,7 @@ function ensureCategoryParams(node: PlotNode, category: NodeCategory): PlotNode 
     };
   } else if (category === 'world_item' && !updated.itemParams) {
     updated.itemParams = {
-      itemType: 'キーアイテム',
+      itemType: localize('Key item', 'キーアイテム'),
       ruleOrCondition: '',
     };
   }
@@ -170,7 +171,7 @@ export function addCustomSocket(
   dataType: SocketDataType,
   direction: SocketDirection
 ): PlotDocument {
-  const cleanLabel = label.trim() || 'カスタム端子';
+  const cleanLabel = label.trim() || localize('Custom socket', 'カスタム端子');
   const socketId = `custom_${direction}_${ dataType }_${Date.now()}_${nodeCounter++}`;
   return {
     ...doc,
@@ -209,29 +210,29 @@ export function canConnectSockets(
   toSocketId: string
 ): SocketValidationResult {
   if (fromNodeId === toNodeId) {
-    return { valid: false, reason: '同一ノード内のソケット同士は接続できません。' };
+    return { valid: false, reason: localize('Connect sockets on different nodes.', '同一ノード内のソケット同士は接続できません。') };
   }
 
   const fromNode = doc.nodes.find((n) => n.id === fromNodeId);
   const toNode = doc.nodes.find((n) => n.id === toNodeId);
   if (!fromNode || !toNode) {
-    return { valid: false, reason: '接続対象のノードが存在しません。' };
+    return { valid: false, reason: localize('One of the nodes no longer exists.', '接続対象のノードが存在しません。') };
   }
 
   const fromSocket = fromNode.sockets.find((s) => s.id === fromSocketId);
   const toSocket = toNode.sockets.find((s) => s.id === toSocketId);
   if (!fromSocket || !toSocket) {
-    return { valid: false, reason: '接続対象のソケット端子が存在しません。' };
+    return { valid: false, reason: localize('One of the sockets no longer exists.', '接続対象のソケット端子が存在しません。') };
   }
 
   if (fromSocket.direction !== 'out' || toSocket.direction !== 'in') {
-    return { valid: false, reason: '出力ソケット(右)から入力ソケット(左)へのみ接続できます。' };
+    return { valid: false, reason: localize('Drag from an output on the right to an input on the left.', '出力ソケット(右)から入力ソケット(左)へのみ接続できます。') };
   }
 
   if (fromSocket.dataType !== toSocket.dataType) {
     return {
       valid: false,
-      reason: `ソケットの型が一致しません（${fromSocket.dataType} → ${toSocket.dataType}）。同じ種類（色・形状）のソケットに接続してください。`,
+      reason: localize('Incompatible sockets ({0} → {1}). Match the color and shape.', 'ソケットの型が一致しません（{0} → {1}）。同じ種類（色・形状）のソケットに接続してください。', fromSocket.dataType, toSocket.dataType),
     };
   }
 
@@ -243,7 +244,7 @@ export function canConnectSockets(
       e.toSocketId === toSocketId
   );
   if (duplicate) {
-    return { valid: false, reason: '既に同じソケット間で接続されています。' };
+    return { valid: false, reason: localize('These sockets are already connected.', '既に同じソケット間で接続されています。') };
   }
 
   return { valid: true, dataType: fromSocket.dataType };
@@ -385,7 +386,7 @@ export function toggleCharacterAppearance(
   const charNode = doc.nodes.find((n) => n.id === characterId);
   const sceneNode = doc.nodes.find((n) => n.id === sceneId);
   if (!charNode || !sceneNode) {
-    return { document: doc, appears: false, reason: '対象のノードが見つかりません。' };
+    return { document: doc, appears: false, reason: localize('Node not found.', '対象のノードが見つかりません。') };
   }
   const pick = (node: PlotNode, preferredId: string, direction: SocketDirection) =>
     node.sockets.find(
@@ -397,7 +398,7 @@ export function toggleCharacterAppearance(
     return {
       document: doc,
       appears: false,
-      reason: '登場人物（●）の端子が見つかりません。ノード種別を確認してください。',
+      reason: localize('No character socket (●) found. Check the node type.', '登場人物（●）の端子が見つかりません。ノード種別を確認してください。'),
     };
   }
   const result = connectSockets(doc, characterId, outSock.id, sceneId, inSock.id);
@@ -489,15 +490,15 @@ export function applyCertaintyFromTags(
     if (n.certainty) {
       return n;
     }
-    const matchTag = n.tags.find((t) => aliases[t.trim()] !== undefined);
+    const matchTag = n.tags.find((t) => lookupCertainty(aliases, t) !== undefined);
     if (!matchTag) {
       return n;
     }
     updatedCount++;
     return {
       ...n,
-      certainty: aliases[matchTag.trim()],
-      tags: removeTags ? n.tags.filter((t) => aliases[t.trim()] === undefined) : n.tags,
+      certainty: lookupCertainty(aliases, matchTag),
+      tags: removeTags ? n.tags.filter((t) => lookupCertainty(aliases, t) === undefined) : n.tags,
     };
   });
   return { document: updatedCount > 0 ? { ...doc, nodes } : doc, updatedCount };
@@ -507,6 +508,13 @@ export function countNodesWithCertaintyTags(
   doc: PlotDocument,
   aliases: Readonly<Record<string, NodeCertainty>>
 ): number {
-  return doc.nodes.filter((n) => !n.certainty && n.tags.some((t) => aliases[t.trim()] !== undefined))
+  return doc.nodes.filter((n) => !n.certainty && n.tags.some((t) => lookupCertainty(aliases, t) !== undefined))
     .length;
+}
+
+function lookupCertainty(aliases: Readonly<Record<string, NodeCertainty>>, tag: string): NodeCertainty | undefined {
+  const key = tag.trim();
+  if (Object.hasOwn(aliases, key)) return aliases[key];
+  const lower = key.toLowerCase();
+  return Object.hasOwn(aliases, lower) ? aliases[lower] : undefined;
 }

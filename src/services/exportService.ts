@@ -1,3 +1,4 @@
+import { localize } from '../locale';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { computeFrameHierarchy, getNodeFramePath } from '../core/frameLayout';
@@ -16,11 +17,11 @@ import { PlotDocument } from '../core/types';
  */
 export function generateMarkdownOutline(doc: PlotDocument): string {
   const lines: string[] = [];
-  lines.push(`# ${doc.title || '物語プロット構成案'}`);
+  lines.push(`# ${doc.title || localize('Story outline', '物語プロット構成案')}`);
   lines.push('');
 
   if (doc.synopsis.trim()) {
-    lines.push('## ログライン・あらすじ');
+    lines.push(localize('## Logline and synopsis', '## ログライン・あらすじ'));
     lines.push(doc.synopsis.trim());
     lines.push('');
   }
@@ -28,25 +29,25 @@ export function generateMarkdownOutline(doc: PlotDocument): string {
   const hierarchy = computeFrameHierarchy(doc);
   const characters = doc.nodes.filter((n) => n.category === 'character');
   if (characters.length > 0) {
-    lines.push('## 登場人物一覧');
+    lines.push(localize('## Characters', '## 登場人物一覧'));
     for (const c of characters) {
-      const role = c.characterParams?.role ? `（${c.characterParams.role}）` : '';
+      const role = c.characterParams?.role ? localize(' ({0})', '（{0}）', c.characterParams.role) : '';
       lines.push(`### ${c.title}${role}`);
       const groupPath = getNodeFramePath(doc, c.id, hierarchy);
       if (groupPath.length > 0) {
-        lines.push(`- **所属:** ${groupPath.map((f) => f.title).join(' › ')}`);
+        lines.push(localize('- **Group:** {0}', '- **所属:** {0}', groupPath.map((f) => f.title).join(' › ')));
       }
       if (c.certainty) {
-        lines.push(`- **確定度:** ${CERTAINTY_META[c.certainty].label}`);
+        lines.push(localize('- **Certainty:** {0}', '- **確定度:** {0}', CERTAINTY_META[c.certainty].label));
       }
       if (c.body.trim()) {
         lines.push(c.body.trim());
       }
       if (c.characterParams?.goal) {
-        lines.push(`- **目的・動機:** ${c.characterParams.goal}`);
+        lines.push(localize('- **Goal:** {0}', '- **目的・動機:** {0}', c.characterParams.goal));
       }
       if (c.characterParams?.flaw) {
-        lines.push(`- **秘密・葛藤:** ${c.characterParams.flaw}`);
+        lines.push(localize('- **Inner conflict:** {0}', '- **秘密・葛藤:** {0}', c.characterParams.flaw));
       }
       for (const cp of c.customParams) {
         lines.push(`- **${cp.key}:** ${cp.value}`);
@@ -56,14 +57,14 @@ export function generateMarkdownOutline(doc: PlotDocument): string {
   }
 
   const { orderedScenes, hasCycle } = computeSceneOrder(doc);
-  lines.push('## 時系列シーン構成');
+  lines.push(localize('## Scene outline', '## 時系列シーン構成'));
   if (hasCycle) {
-    lines.push('> [!WARNING] シーンのフロー接続に循環（ループ）が含まれています。');
+    lines.push(localize('> [!WARNING] Scene connections form a loop.', '> [!WARNING] シーンのフロー接続に循環（ループ）が含まれています。'));
     lines.push('');
   }
 
   if (orderedScenes.length === 0) {
-    lines.push('_シーンノードがありません。_');
+    lines.push(localize('_No scenes yet._', '_シーンノードがありません。_'));
     lines.push('');
   } else {
     orderedScenes.forEach((scene, idx) => {
@@ -73,22 +74,22 @@ export function generateMarkdownOutline(doc: PlotDocument): string {
 
       const metaParts: string[] = [];
       if (sp?.timepoint) {
-        metaParts.push(`作中時間: ${sp.timepoint}`);
+        metaParts.push(localize('Story time: {0}', '作中時間: {0}', sp.timepoint));
       }
       if (sp?.pov) {
-        metaParts.push(`視点: ${sp.pov}`);
+        metaParts.push(localize('POV: {0}', '視点: {0}', sp.pov));
       }
       if (typeof sp?.tension === 'number') {
-        metaParts.push(`テンション: ${sp.tension > 0 ? `+${sp.tension}` : sp.tension}`);
+        metaParts.push(localize('Tension: {0}', 'テンション: {0}', sp.tension > 0 ? `+${sp.tension}` : sp.tension));
       }
       if (sp?.status) {
-        metaParts.push(`状態: ${sp.status}`);
+        metaParts.push(localize('Status: {0}', '状態: {0}', sp.status));
       }
       if (scene.certainty) {
-        metaParts.push(`確定度: ${CERTAINTY_META[scene.certainty].label}`);
+        metaParts.push(localize('Certainty: {0}', '確定度: {0}', CERTAINTY_META[scene.certainty].label));
       }
       if (sp?.manuscriptPath) {
-        metaParts.push(`原稿: \`${sp.manuscriptPath}\``);
+        metaParts.push(localize('Manuscript: `{0}`', '原稿: `{0}`', sp.manuscriptPath));
       }
       if (metaParts.length > 0) {
         lines.push(`- ${metaParts.join(' / ')}`);
@@ -96,16 +97,16 @@ export function generateMarkdownOutline(doc: PlotDocument): string {
 
       const connected = getSceneConnectedElements(doc, scene.id);
       if (connected.characters.length > 0) {
-        lines.push(`- **登場人物:** ${connected.characters.map((c) => c.title).join('、')}`);
+        lines.push(localize('- **Characters:** {0}', '- **登場人物:** {0}', connected.characters.map((c) => c.title).join(localize(', ', '、'))));
       }
       if (connected.items.length > 0) {
-        lines.push(`- **関連アイテム・条件:** ${connected.items.map((i) => i.title).join('、')}`);
+        lines.push(localize('- **Items and conditions:** {0}', '- **関連アイテム・条件:** {0}', connected.items.map((i) => i.title).join(localize(', ', '、'))));
       }
       if (connected.plantedForeshadows.length > 0) {
-        lines.push(`- **張る伏線:** ${connected.plantedForeshadows.join('、')}`);
+        lines.push(localize('- **Setups:** {0}', '- **張る伏線:** {0}', connected.plantedForeshadows.join(localize(', ', '、'))));
       }
       if (connected.resolvedForeshadows.length > 0) {
-        lines.push(`- **回収する伏線:** ${connected.resolvedForeshadows.join('、')}`);
+        lines.push(localize('- **Payoffs:** {0}', '- **回収する伏線:** {0}', connected.resolvedForeshadows.join(localize(', ', '、'))));
       }
 
       for (const cp of scene.customParams) {
@@ -123,17 +124,17 @@ export function generateMarkdownOutline(doc: PlotDocument): string {
   const foreshadowNodes = doc.nodes.filter((n) => n.category === 'foreshadow');
   const unresolvedList = detectUnresolvedForeshadows(doc);
   if (foreshadowNodes.length > 0 || unresolvedList.length > 0) {
-    lines.push('## 伏線・謎チェックリスト');
+    lines.push(localize('## Setup and payoff checklist', '## 伏線・謎チェックリスト'));
     for (const f of foreshadowNodes) {
       const status = getForeshadowNodeStatus(doc, f.id);
       const mark = status === 'resolved' ? '[x]' : '[ ]';
       const statusText =
-        status === 'resolved' ? '回収済' : status === 'unresolved' ? '未回収' : '未提示';
-      lines.push(`- ${mark} **${f.title}** （${statusText}）: ${f.body.trim()}`);
+        status === 'resolved' ? localize('Resolved', '回収済') : status === 'unresolved' ? localize('Missing payoff', '未回収') : localize('Missing setup', '未提示');
+      lines.push(`- ${mark} **${f.title}** ${localize('({0})', '（{0}）', statusText)}: ${f.body.trim()}`);
     }
     for (const u of unresolvedList) {
       if (u.kind === 'scene_plant_unconnected') {
-        lines.push(`- [ ] **${u.title}** （${u.statusLabel}）`);
+        lines.push(`- [ ] **${u.title}** ${localize('({0})', '（{0}）', u.statusLabel)}`);
       }
     }
     lines.push('');
@@ -159,13 +160,9 @@ export function syncSceneOrderToGenkouFile(
   }
 
   const genkouJsonPath = path.join(folderPath, '.genkou.json');
-  let rawObj: Record<string, unknown> = {};
-  if (fs.existsSync(genkouJsonPath)) {
-    try {
-      rawObj = JSON.parse(fs.readFileSync(genkouJsonPath, 'utf8')) as Record<string, unknown>;
-    } catch {
-      rawObj = {};
-    }
+  const rawObj = JSON.parse(fs.readFileSync(genkouJsonPath, 'utf8')) as Record<string, unknown>;
+  if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) {
+    throw new Error(localize('Invalid .genkou.json object.', '.genkou.json がオブジェクトではありません。'));
   }
 
   const existingFiles = Array.isArray(rawObj.files)

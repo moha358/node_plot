@@ -1,3 +1,4 @@
+import { language, localize } from '../locale';
 import * as crypto from 'node:crypto';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
@@ -21,6 +22,10 @@ import {
   syncSceneOrderToGenkouFile,
 } from '../services/exportService';
 
+export function hasGenkou(): boolean {
+  return Boolean(vscode.extensions.getExtension('moha358.genkou-sheet'));
+}
+
 export function buildPlotWebviewHtml(
   webview: vscode.Webview,
   extensionUri: vscode.Uri,
@@ -36,7 +41,7 @@ export function buildPlotWebviewHtml(
   );
 
   return `<!DOCTYPE html>
-<html lang="ja">
+<html lang="${language}">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -44,7 +49,7 @@ export function buildPlotWebviewHtml(
   <link rel="stylesheet" href="${styleUri}">
   <title>${title}</title>
 </head>
-<body data-theme="dark">
+<body data-theme="dark" data-genkou="${hasGenkou()}">
   <div id="app"></div>
   <script nonce="${nonce}" src="${scriptUri}"></script>
 </body>
@@ -127,6 +132,9 @@ export class PlotEditorProvider implements vscode.CustomTextEditorProvider {
       webviewPanel.webview.postMessage(msg);
     };
 
+    const genkouSub = vscode.extensions.onDidChange(() => {
+      postMessage({ type: 'GENKOU_AVAILABILITY', available: hasGenkou() });
+    });
     const msgSub = webviewPanel.webview.onDidReceiveMessage(
       async (message: WebviewToHostMessage) => {
         switch (message.type) {
@@ -205,7 +213,7 @@ export class PlotEditorProvider implements vscode.CustomTextEditorProvider {
             const parsedForExport = tryParsePlotDocument(document.getText());
             if (!parsedForExport.ok) {
               vscode.window.showErrorMessage(
-                `プロットファイルの JSON が壊れているため出力できません: ${parsedForExport.error}`
+                localize('Cannot export invalid plot JSON: {0}', 'プロットファイルの JSON が壊れているため出力できません: {0}', parsedForExport.error)
               );
               break;
             }
@@ -271,6 +279,7 @@ export class PlotEditorProvider implements vscode.CustomTextEditorProvider {
 
     webviewPanel.onDidDispose(() => {
       msgSub.dispose();
+      genkouSub.dispose();
       docChangeSub.dispose();
       configChangeSub.dispose();
       viewStateSub.dispose();
@@ -319,29 +328,30 @@ export class PlotEditorProvider implements vscode.CustomTextEditorProvider {
     const resolved = resolveSafeManuscriptPath(folderPath, manuscriptPath);
     if (!resolved) {
       vscode.window.showWarningMessage(
-        '原稿ファイルパスが未指定か、プロットフォルダー外のパスです。インスペクタで相対パス（例: 01_opening.txt）を指定してください。'
+        localize('Enter a relative path inside the plot folder, such as 01_opening.txt, in the inspector.', '原稿ファイルパスが未指定か、プロットフォルダー外のパスです。インスペクタで相対パス（例: 01_opening.txt）を指定してください。')
       );
       return;
     }
 
+    const useGenkou = hasGenkou() && fs.existsSync(path.join(folderPath, '.genkou.json'));
     if (!fs.existsSync(resolved)) {
       if (!createIfMissing) {
         const choice = await vscode.window.showInformationMessage(
-          `原稿ファイル「${manuscriptPath}」はまだ存在しません。新規作成して開きますか？`,
-          '作成して開く',
-          'キャンセル'
+          localize('“{0}” does not exist. Create and open it?', '原稿ファイル「{0}」はまだ存在しません。新規作成して開きますか？', manuscriptPath),
+          localize('Create and open', '作成して開く'),
+          localize('Cancel', 'キャンセル')
         );
-        if (choice !== '作成して開く') {
+        if (choice !== localize('Create and open', '作成して開く')) {
           return;
         }
       }
       fs.mkdirSync(path.dirname(resolved), { recursive: true });
-      fs.writeFileSync(resolved, `　${sceneTitle}\n\n　`, 'utf8');
+      const initialText = useGenkou ? `　${sceneTitle}\n\n　` : /\.md$/i.test(resolved) ? `# ${sceneTitle}\n\n` : '';
+      fs.writeFileSync(resolved, initialText, 'utf8');
     }
 
     const fileUri = vscode.Uri.file(resolved);
-    const genkouConfigExists = fs.existsSync(path.join(folderPath, '.genkou.json'));
-    if (genkouConfigExists) {
+    if (useGenkou) {
       try {
         await vscode.commands.executeCommand('vscode.openWith', fileUri, 'genkouSheet.editor');
         return;
@@ -360,7 +370,7 @@ export class PlotEditorProvider implements vscode.CustomTextEditorProvider {
     const saveUri = await vscode.window.showSaveDialog({
       defaultUri,
       filters: { Markdown: ['md'] },
-      title: 'プロット構成案 (Markdown) の保存先を選択',
+      title: localize('Save story outline as Markdown', 'プロット構成案 (Markdown) の保存先を選択'),
     });
     if (!saveUri) {
       return;
@@ -372,14 +382,24 @@ export class PlotEditorProvider implements vscode.CustomTextEditorProvider {
 
   public async syncGenkouFromPlot(plotUri: vscode.Uri, doc: PlotDocument): Promise<void> {
     const folderPath = path.dirname(plotUri.fsPath);
-    const { orderedFiles } = syncSceneOrderToGenkouFile(folderPath, doc);
+    if (!hasGenkou() || !fs.existsSync(path.join(folderPath, '.genkou.json'))) {
+      vscode.window.showWarningMessage(localize('Sync requires Genkou Sheet and an existing .genkou.json.', '同期には Genkou Sheet と既存の .genkou.json が必要です。'));
+      return;
+    }
+    let orderedFiles: string[];
+    try {
+      orderedFiles = syncSceneOrderToGenkouFile(folderPath, doc).orderedFiles;
+    } catch (error) {
+      vscode.window.showErrorMessage(localize('Cannot sync .genkou.json: {0}', '.genkou.json を同期できませんでした: {0}', error));
+      return;
+    }
     try {
       await vscode.commands.executeCommand('genkouSheet.refreshTree');
     } catch {
       // Genkou Sheet が未アクティブの場合は無視
     }
     vscode.window.showInformationMessage(
-      `Genkou Sheet (.genkou.json) の原稿順序に ${orderedFiles.length} 件のファイルを同期しました。`
+      localize('Synced the order of {0} files to Genkou Sheet (.genkou.json).', 'Genkou Sheet (.genkou.json) の原稿順序に {0} 件のファイルを同期しました。', orderedFiles.length)
     );
   }
 }

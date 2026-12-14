@@ -1,3 +1,4 @@
+import { localize } from '../locale';
 import { FRAME_COLORS, clampNodeWidth } from './frameLayout';
 import { getDefaultSocketsForCategory } from './graphEngine';
 import {
@@ -45,36 +46,36 @@ const VALID_FRAME_COLORS: ReadonlySet<string> = new Set(FRAME_COLORS);
  * 新規プロットファイル用のサンプル初期ドキュメントを生成する。
  * 物語向けのマルチソケット（シーン・登場人物・伏線の提示と回収・メモ付箋）が一目で分かる構成とする。
  */
-export function createInitialPlotDocument(title = '新規物語プロット'): PlotDocument {
+export function createInitialPlotDocument(title = localize('New story', '新規物語プロット')): PlotDocument {
   const charHero: PlotNode = {
     id: 'node_char_hero',
     category: 'character',
-    title: '主人公：アキラ',
-    body: '古い時計職人の見習い。失踪した師匠の懐中時計を探している。',
+    title: localize('Protagonist: Akira', '主人公：アキラ'),
+    body: localize('A clockmaker’s apprentice searching for a missing mentor’s pocket watch.', '古い時計職人の見習い。失踪した師匠の懐中時計を探している。'),
     x: 20,
     y: 40,
-    tags: ['主人公'],
+    tags: [localize('Protagonist', '主人公')],
     sockets: getDefaultSocketsForCategory('character'),
     characterParams: {
-      role: '主人公',
-      goal: '師匠の失踪の真相を突き止める',
-      flaw: '過去の失敗から他者を頼れない',
+      role: localize('Protagonist', '主人公'),
+      goal: localize('Find out why the clockmaker vanished', '師匠の失踪の真相を突き止める'),
+      flaw: localize('After a costly mistake, Akira struggles to ask for help.', '過去の失敗から他者を頼れない'),
     },
-    customParams: [{ key: '年齢', value: '19歳' }],
+    customParams: [{ key: localize('Age', '年齢'), value: localize('19', '19歳') }],
   };
 
   const hintWatch: PlotNode = {
     id: 'node_hint_watch',
     category: 'foreshadow',
-    title: '伏線：逆回りする銀時計',
-    body: '特定の満月の夜にだけ針が逆回転し、隠し扉の座標を示す。',
+    title: localize('The backward watch', '伏線：逆回りする銀時計'),
+    body: localize('Under a full moon, the hands run backward and point to the location of a hidden door.', '特定の満月の夜にだけ針が逆回転し、隠し扉の座標を示す。'),
     x: 310,
     y: 340,
-    tags: ['重要伏線'],
+    tags: [localize('Key clue', '重要伏線')],
     sockets: getDefaultSocketsForCategory('foreshadow'),
     foreshadowParams: {
-      hintDetail: '第1章で壊れた時計として登場させる',
-      payoffIdea: 'クライマックスで時計塔の鍵として機能する',
+      hintDetail: localize('Introduce the watch as broken in Chapter 1.', '第1章で壊れた時計として登場させる'),
+      payoffIdea: localize('At the climax, the watch opens a secret room in the tower.', 'クライマックスで時計塔の鍵として機能する'),
     },
     customParams: [],
   };
@@ -82,51 +83,51 @@ export function createInitialPlotDocument(title = '新規物語プロット'): P
   const scene1: PlotNode = {
     id: 'node_scene_1',
     category: 'scene',
-    title: '発端：工房に残された銀時計',
-    body: '誰もいない工房で、アキラは針が逆回りする奇妙な銀時計を発見する。',
+    title: localize('The silver watch', '発端：工房に残された銀時計'),
+    body: localize('In the empty workshop, Akira finds a silver watch ticking backward.', '誰もいない工房で、アキラは針が逆回りする奇妙な銀時計を発見する。'),
     x: 300,
     y: 60,
-    tags: ['起'],
+    tags: [localize('Opening', '起')],
     sockets: getDefaultSocketsForCategory('scene'),
     sceneParams: {
-      chapter: '第1章',
-      timepoint: '1日目 夜',
-      pov: 'アキラ',
+      chapter: localize('Chapter 1', '第1章'),
+      timepoint: localize('Day 1, evening', '1日目 夜'),
+      pov: localize('Akira', 'アキラ'),
       tension: 1,
       status: 'draft',
       manuscriptPath: '01_opening.txt',
     },
-    customParams: [{ key: '舞台', value: '旧市街の時計工房' }],
+    customParams: [{ key: localize('Setting', '舞台'), value: localize('Old Town workshop', '旧市街の時計工房') }],
   };
 
   const scene2: PlotNode = {
     id: 'node_scene_2',
     category: 'scene',
-    title: '転機：時計塔の最上階',
-    body: '逆回りする銀時計の謎に気づき、満月の時計塔で隠し部屋を開く。',
+    title: localize('Atop the clock tower', '転機：時計塔の最上階'),
+    body: localize('By moonlight, Akira deciphers the watch and opens the hidden room.', '逆回りする銀時計の謎に気づき、満月の時計塔で隠し部屋を開く。'),
     x: 590,
     y: 70,
-    tags: ['転', 'クライマックス'],
+    tags: [localize('Turning point', '転'), localize('Climax', 'クライマックス')],
     sockets: getDefaultSocketsForCategory('scene'),
     sceneParams: {
-      chapter: '第3章',
-      timepoint: '7日目 深夜',
-      pov: 'アキラ',
+      chapter: localize('Chapter 3', '第3章'),
+      timepoint: localize('Day 7, midnight', '7日目 深夜'),
+      pov: localize('Akira', 'アキラ'),
       tension: 5,
       status: 'idea',
       manuscriptPath: '03_climax.txt',
     },
-    customParams: [{ key: '舞台', value: '中央時計塔' }],
+    customParams: [{ key: localize('Setting', '舞台'), value: localize('Central clock tower', '中央時計塔') }],
   };
 
   const noteIdea: PlotNode = {
     id: 'node_note_1',
     category: 'note',
-    title: 'アイデアメモ：幕間のエピソード',
-    body: '途中で骨董商のキャラクターを出すか検討中（固まったらシーンや人物に昇格）',
+    title: localize('Interlude idea', 'アイデアメモ：幕間のエピソード'),
+    body: localize('Could an antiques dealer help Akira? Turn this note into a character or scene later.', '途中で骨董商のキャラクターを出すか検討中（固まったらシーンや人物に昇格）'),
     x: 20,
     y: 310,
-    tags: ['メモ'],
+    tags: [localize('Note', 'メモ')],
     sockets: [],
     customParams: [],
   };
@@ -140,7 +141,7 @@ export function createInitialPlotDocument(title = '新規物語プロット'): P
       toSocketId: 'flow_in',
       dataType: 'flow',
       lineStyle: 'solid',
-      label: '調査を経て',
+      label: localize('Later', '調査を経て'),
     },
     {
       id: 'edge_char_s1',
@@ -168,7 +169,7 @@ export function createInitialPlotDocument(title = '新規物語プロット'): P
       toSocketId: 'planted_by',
       dataType: 'foreshadow',
       lineStyle: 'solid',
-      label: '提示',
+      label: localize('Setup', '提示'),
     },
     {
       id: 'edge_hint_resolve',
@@ -178,14 +179,14 @@ export function createInitialPlotDocument(title = '新規物語プロット'): P
       toSocketId: 'foreshadow_resolve',
       dataType: 'foreshadow',
       lineStyle: 'solid',
-      label: '回収',
+      label: localize('Payoff', '回収'),
     },
   ];
 
   const frames: PlotFrame[] = [
     {
       id: 'frame_main_arc',
-      title: 'メインストーリーライン',
+      title: localize('Main storyline', 'メインストーリーライン'),
       x: 280,
       y: 20,
       width: 570,
@@ -196,7 +197,7 @@ export function createInitialPlotDocument(title = '新規物語プロット'): P
   return {
     schemaVersion: 1,
     title,
-    synopsis: '師匠の遺した銀時計を巡るミステリーファンタジーの構成プロット',
+    synopsis: localize('A missing clockmaker leaves a silver watch that runs backward under a full moon.', '師匠の遺した銀時計を巡るミステリーファンタジーの構成プロット'),
     viewport: { panX: 16, panY: 16, zoom: 0.85 },
     nodes: [charHero, scene1, scene2, hintWatch, noteIdea],
     edges,
@@ -221,7 +222,7 @@ function sanitizeSocket(raw: unknown): PlotSocket | null {
   }
   const obj = raw as Record<string, unknown>;
   const id = asString(obj.id).trim();
-  const label = asString(obj.label, '端子').trim();
+  const label = asString(obj.label, localize('Socket', '端子')).trim();
   const dataType = obj.dataType as SocketDataType;
   const direction = obj.direction as SocketDirection;
   if (!id || !VALID_SOCKET_TYPES.has(dataType) || !VALID_DIRECTIONS.has(direction)) {
@@ -274,7 +275,7 @@ function sanitizeNode(raw: unknown, idx: number): PlotNode | null {
   const node: PlotNode = {
     id,
     category,
-    title: asString(obj.title, '無題ノード'),
+    title: asString(obj.title, localize('Untitled', '無題ノード')),
     body: asString(obj.body, ''),
     x: Math.round(asNumber(obj.x, 100 + idx * 40)),
     y: Math.round(asNumber(obj.y, 100 + idx * 40)),
@@ -297,7 +298,7 @@ function sanitizeNode(raw: unknown, idx: number): PlotNode | null {
       ? (sp.status as SceneStatus)
       : 'idea';
     node.sceneParams = {
-      chapter: asString(sp.chapter, '第1章'),
+      chapter: asString(sp.chapter, localize('Chapter 1', '第1章')),
       timepoint: asString(sp.timepoint, ''),
       pov: asString(sp.pov, ''),
       tension: Math.round(asNumber(sp.tension, 0, -5, 5)),
@@ -306,7 +307,7 @@ function sanitizeNode(raw: unknown, idx: number): PlotNode | null {
     };
   } else if (category === 'scene') {
     node.sceneParams = {
-      chapter: '第1章',
+      chapter: localize('Chapter 1', '第1章'),
       timepoint: '',
       pov: '',
       tension: 0,
@@ -318,12 +319,12 @@ function sanitizeNode(raw: unknown, idx: number): PlotNode | null {
   if (obj.characterParams && typeof obj.characterParams === 'object') {
     const cp = obj.characterParams as Record<string, unknown>;
     node.characterParams = {
-      role: asString(cp.role, '主要人物'),
+      role: asString(cp.role, localize('Main cast', '主要人物')),
       goal: asString(cp.goal, ''),
       flaw: asString(cp.flaw, ''),
     };
   } else if (category === 'character') {
-    node.characterParams = { role: '主要人物', goal: '', flaw: '' };
+    node.characterParams = { role: localize('Main cast', '主要人物'), goal: '', flaw: '' };
   }
 
   if (obj.foreshadowParams && typeof obj.foreshadowParams === 'object') {
@@ -339,11 +340,11 @@ function sanitizeNode(raw: unknown, idx: number): PlotNode | null {
   if (obj.itemParams && typeof obj.itemParams === 'object') {
     const ip = obj.itemParams as Record<string, unknown>;
     node.itemParams = {
-      itemType: asString(ip.itemType, 'キーアイテム'),
+      itemType: asString(ip.itemType, localize('Key item', 'キーアイテム')),
       ruleOrCondition: asString(ip.ruleOrCondition, ''),
     };
   } else if (category === 'world_item') {
-    node.itemParams = { itemType: 'キーアイテム', ruleOrCondition: '' };
+    node.itemParams = { itemType: localize('Key item', 'キーアイテム'), ruleOrCondition: '' };
   }
 
   return node;
@@ -402,7 +403,7 @@ export function tryParsePlotDocument(text: string): PlotParseResult {
     return { ok: false, error: err instanceof Error ? err.message : String(err) };
   }
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-    return { ok: false, error: 'プロットファイルの最上位が JSON オブジェクトではありません。' };
+    return { ok: false, error: localize('The plot file must contain a JSON object at the top level.', 'プロットファイルの最上位が JSON オブジェクトではありません。') };
   }
   return { ok: true, document: normalizePlotObject(parsed as Record<string, unknown>), isEmpty: false };
 }
@@ -488,7 +489,7 @@ function normalizePlotObject(parsed: Record<string, unknown>): PlotDocument {
         const f = rawFrame as Record<string, unknown>;
         frames.push({
           id: asString(f.id, `frame_${idx}`),
-          title: asString(f.title, 'グループ枠'),
+          title: asString(f.title, localize('Group', 'グループ枠')),
           x: Math.round(asNumber(f.x, 60)),
           y: Math.round(asNumber(f.y, 60)),
           width: Math.round(asNumber(f.width, 480, 120, 10000)),
@@ -522,7 +523,7 @@ function normalizePlotObject(parsed: Record<string, unknown>): PlotDocument {
 
     return {
       schemaVersion: 1,
-      title: asString(parsed.title, '物語プロット'),
+      title: asString(parsed.title, localize('Story outline', '物語プロット')),
       synopsis: asString(parsed.synopsis, ''),
       viewport: {
         panX: Math.round(asNumber(rawVp.panX, 40)),

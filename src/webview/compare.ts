@@ -1,3 +1,5 @@
+import './webviewLocale';
+import { localize } from '../locale';
 /**
  * Compare Webview Entrypoint (バックアップ比較画面: プロットキャンバス2画面の並列表示)
  * 左右のキャンバスを連動してパン・ズームし、変更のあるノードを強調表示する。各ペインの「こちらを採用」で Host に結果を返す。
@@ -53,7 +55,7 @@ function createComparePane(
   label.textContent = data.label;
   const detail = document.createElement('span');
   detail.className = 'nplot-compare-pane-detail';
-  detail.textContent = `${data.detail}　ノード ${doc.nodes.length}件 / エッジ ${doc.edges.length}件・差分ノード ${changedNodeIds.size}件`;
+  detail.textContent = localize('{0} · Nodes: {1} / Edges: {2} / Changed nodes: {3}', '{0}　ノード {1}件 / エッジ {2}件・差分ノード {3}件', data.detail, doc.nodes.length, doc.edges.length, changedNodeIds.size);
   titleBox.append(label, detail);
 
   const button = document.createElement('button');

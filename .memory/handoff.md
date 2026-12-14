@@ -44,3 +44,7 @@
 * F5（Extension Development Host）で実機確認：⌘Z と Webview のキー転送、コピー＆貼り付け、IME 入力中のインライン編集。
 * `.memory/tasks.md` T5-7 の未着手候補から優先度を決めて着手。
 * VS Code の Extension Development Host（F5）または VSIX パッケージ化による実機確認、および必要に応じた UI 微調整。
+
+## 多言語化・Genkou 連携の検討（2026-12-03）
+* 調査・考察を `docs/specs/i18n-and-genkou-integration.md` に記録（ADR-009 Proposed）。コード変更はまだ無し。
+* 着手前に決めること: 結合書き出し（提案C）を含めるか、`.genkou.json` での有効化を残すか、セリフ棚の英語記法の範囲。

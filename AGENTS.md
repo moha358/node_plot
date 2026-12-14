@@ -23,6 +23,7 @@
 | **[docs/specs/architecture.md](./docs/specs/architecture.md)** | システム構成図、ディレクトリ構成、対象フォルダー限定機構、Host⇔Webview通信規約、Global Theme設計 |
 | **[docs/specs/node-graph-and-plot.md](./docs/specs/node-graph-and-plot.md)** | 物語特化型マルチソケット（B案）仕様、ノード種別・パラメータ定義、接続検証・伏線検知アルゴリズム、キャンバスUI仕様 |
 | **[docs/specs/publishing.md](./docs/specs/publishing.md)** | VS Code Marketplace および GitHub 公開に向けたメタデータ、バンドル、CSPセキュリティ仕様 |
+| **[docs/specs/i18n-and-genkou-integration.md](./docs/specs/i18n-and-genkou-integration.md)** | 多言語化（英語版）と Genkou Sheet 連携の再設計に関する調査・考察（Proposed / 未着手） |
 
 ---
 
